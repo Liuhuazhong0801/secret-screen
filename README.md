@@ -22,7 +22,7 @@ Secret Screen is a native macOS visual privacy mask built with Swift and AppKit.
 - Menu bar controls and optional launch at login
 - Light, dark, and system themes
 - Chinese and English interfaces
-- Update checks from the About page, with SHA-256 verification before the user installs the downloaded DMG
+- One-click Sparkle updates from the About page, including automatic install and relaunch
 - No screen recording, accessibility, or input-monitoring permission required
 - No screen capture, OCR, analytics, or upload of screen content
 
@@ -72,21 +72,25 @@ Both shortcuts can be changed from the Shortcuts page. Conflicts with macOS or o
 
 ## Build from source
 
-The project uses SwiftPM and AppKit with no third-party runtime dependencies. A full Xcode installation is not required; Swift 6.1 command-line tools are sufficient.
+The project uses SwiftPM and AppKit. Sparkle 2 provides the automatic update runtime; no full Xcode installation is required, and Swift 6.1 command-line tools are sufficient.
 
 `VERSION` is the source of truth for the public version and currently starts at `1.0.0`. Future releases should increment it using Semantic Versioning; `BUILD_NUMBER` must also increase for every distributed build.
 
 ```bash
 make test
 make app
+make update-feed
 ```
 
 Build outputs:
 
 - `dist/Secret Screen.app`
-- `dist/Secret-Screen-v1.0.1-macOS-arm64.dmg` after `make dmg`
+- `dist/Secret-Screen-v1.0.2-macOS-arm64.dmg` after `make dmg`
+- `dist/appcast.xml` after `make update-feed`
 
 `make dmg` uses Finder to save the drag-to-Applications layout, so it must run in an interactive macOS session.
+
+`make update-feed` signs the DMG and appcast with the Sparkle EdDSA key stored in the current user's Keychain. Publish the GitHub Release asset before deploying the generated `appcast.xml` to `https://www.secret-screen.cn/appcast.xml`.
 
 ## Privacy model
 
@@ -111,3 +115,4 @@ Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before openin
 ## License
 
 Secret Screen is available under the [MIT License](LICENSE).
+Sparkle and its bundled third-party notices are included under [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES/).

@@ -22,7 +22,7 @@ Secret Screen 是一个使用 Swift 和 AppKit 开发的原生 macOS 视觉隐�
 - 菜单栏控制与可选开机自启动
 - 跟随系统、浅色、深色三种主题
 - 中文和英文界面
-- “关于”页面可检查 GitHub Release 更新；DMG 下载后会先校验 SHA-256，再由用户拖拽覆盖安装
+- “关于”页面支持 Sparkle 一键更新，可自动安装并重启应用
 - 不申请录屏、辅助功能或输入监控权限
 - 不截图、不做 OCR、不收集分析数据、不上传屏幕内容
 
@@ -72,21 +72,25 @@ Secret Screen 是一个使用 Swift 和 AppKit 开发的原生 macOS 视觉隐�
 
 ## 从源码构建
 
-项目使用 SwiftPM 和 AppKit，不包含第三方运行时依赖。无需安装完整 Xcode，Swift 6.1 命令行工具即可构建。
+项目使用 SwiftPM 和 AppKit，并使用 Sparkle 2 提供自动更新能力。无需安装完整 Xcode，Swift 6.1 命令行工具即可构建。
 
 根目录的 `VERSION` 是公开版本号的唯一来源，当前基线为 `1.0.0`。后续 Release 按语义化版本递增，同时每次发布都需要增加 `BUILD_NUMBER`。
 
 ```bash
 make test
 make app
+make update-feed
 ```
 
 构建产物：
 
 - `dist/Secret Screen.app`
-- 执行 `make dmg` 后生成 `dist/Secret-Screen-v1.0.1-macOS-arm64.dmg`
+- 执行 `make dmg` 后生成 `dist/Secret-Screen-v1.0.2-macOS-arm64.dmg`
+- 执行 `make update-feed` 后生成 `dist/appcast.xml`
 
 `make dmg` 会通过 Finder 保存“拖入应用程序”的窗口布局，因此需要在已登录的 macOS 图形界面会话中运行。
+
+`make update-feed` 使用当前用户钥匙串中的 Sparkle EdDSA 密钥为 DMG 和 appcast 签名。发布时应先上传 GitHub Release 资产，再将生成的 `appcast.xml` 部署到 `https://www.secret-screen.cn/appcast.xml`。
 
 ## 隐私模型
 
@@ -111,3 +115,4 @@ scripts/                     App 和 DMG 打包脚本
 ## 开源许可证
 
 Secret Screen 使用 [MIT License](LICENSE)。
+Sparkle 及其内置第三方组件的许可说明位于 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES/)。

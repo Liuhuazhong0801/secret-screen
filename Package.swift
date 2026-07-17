@@ -11,11 +11,20 @@ let package = Package(
         .executable(name: "SecretScreen", targets: ["SecretScreen"]),
         .executable(name: "SecretScreenChecks", targets: ["SecretScreenChecks"]),
     ],
+    dependencies: [
+        .package(
+            url: "https://github.com/sparkle-project/Sparkle",
+            exact: "2.9.4"
+        ),
+    ],
     targets: [
         .target(name: "SecretScreenCore"),
         .executableTarget(
             name: "SecretScreen",
-            dependencies: ["SecretScreenCore"],
+            dependencies: [
+                "SecretScreenCore",
+                .product(name: "Sparkle", package: "Sparkle"),
+            ],
             linkerSettings: [
                 .linkedFramework("AppKit"),
                 .linkedFramework("Carbon"),
