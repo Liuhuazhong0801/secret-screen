@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-07-17
+
 ### Changed
 
 - Host the signed Sparkle appcast on GitHub Pages and publish it automatically from GitHub Releases
@@ -82,7 +84,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - No screen recording, accessibility, or input-monitoring permissions
 - No screen capture, OCR, analytics, or upload of screen content
 
-[Unreleased]: https://github.com/Liuhuazhong0801/secret-screen/compare/v1.0.3...HEAD
+[Unreleased]: https://github.com/Liuhuazhong0801/secret-screen/compare/v1.0.4...HEAD
+[1.0.4]: https://github.com/Liuhuazhong0801/secret-screen/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/Liuhuazhong0801/secret-screen/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/Liuhuazhong0801/secret-screen/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/Liuhuazhong0801/secret-screen/compare/v1.0.0...v1.0.1
