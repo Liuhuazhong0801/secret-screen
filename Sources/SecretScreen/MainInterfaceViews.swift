@@ -419,9 +419,26 @@ enum LaunchAtLoginUpdateResult {
     case unavailable
 }
 
+enum SoftwareUpdateViewState {
+    case idle
+    case checking
+    case downloading(version: String)
+    case downloaded(version: String)
+    case upToDate(version: String)
+    case available(version: String)
+    case failed(message: String)
+}
+
 @MainActor
 final class AboutPageView: PageShellView {
+    var onCheckForUpdates: (() -> Void)?
+
+    private let localizer: Localizer
+    private let updateStatusLabel = NSTextField(labelWithString: "")
+    private let updateButton = NSButton(frame: .zero)
+
     init(localizer: Localizer) {
+        self.localizer = localizer
         super.init(frame: .zero)
         let icon = NSImageView(image: AppIconFactory.makeImage(size: 104))
         icon.imageScaling = .scaleProportionallyUpOrDown
@@ -432,10 +449,39 @@ final class AboutPageView: PageShellView {
         ])
         contentStack.addArrangedSubview(icon)
         contentStack.addArrangedSubview(makeLabel("Secret Screen", font: .systemFont(ofSize: 28, weight: .bold)))
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1.0"
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0"
         let versionLabel = makeLabel("\(localizer.version) \(version)", font: .systemFont(ofSize: 13), color: .secondaryLabelColor)
         contentStack.addArrangedSubview(versionLabel)
         contentStack.setCustomSpacing(26, after: versionLabel)
+
+        let updateCard = CardView(frame: .zero)
+        let updateTitle = makeLabel(localizer.softwareUpdate, font: .systemFont(ofSize: 16, weight: .semibold))
+        updateStatusLabel.font = .systemFont(ofSize: 12, weight: .medium)
+        updateStatusLabel.maximumNumberOfLines = 2
+        let updateTextStack = NSStackView(views: [updateTitle, updateStatusLabel])
+        updateTextStack.orientation = .vertical
+        updateTextStack.alignment = .leading
+        updateTextStack.spacing = 5
+
+        updateButton.bezelStyle = .rounded
+        updateButton.controlSize = .large
+        updateButton.target = self
+        updateButton.action = #selector(checkForUpdates(_:))
+        updateButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 126).isActive = true
+        let updateStack = NSStackView(views: [updateTextStack, NSView(), updateButton])
+        updateStack.orientation = .horizontal
+        updateStack.alignment = .centerY
+        updateStack.spacing = 20
+        updateCard.addSubview(updateStack)
+        updateStack.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            updateStack.leadingAnchor.constraint(equalTo: updateCard.leadingAnchor, constant: 22),
+            updateStack.trailingAnchor.constraint(equalTo: updateCard.trailingAnchor, constant: -22),
+            updateStack.topAnchor.constraint(equalTo: updateCard.topAnchor, constant: 18),
+            updateStack.bottomAnchor.constraint(equalTo: updateCard.bottomAnchor, constant: -18),
+        ])
+        addFullWidthView(updateCard)
+        setUpdateState(.idle)
 
         let descriptionCard = CardView(frame: .zero)
         let description = makeLabel(localizer.aboutDescription, font: .systemFont(ofSize: 14))
@@ -472,6 +518,57 @@ final class AboutPageView: PageShellView {
     }
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    func setUpdateState(_ state: SoftwareUpdateViewState) {
+        switch state {
+        case .idle:
+            updateStatusLabel.stringValue = ""
+            updateStatusLabel.isHidden = true
+            updateStatusLabel.textColor = .secondaryLabelColor
+            updateButton.title = localizer.checkForUpdates
+            updateButton.isEnabled = true
+        case .checking:
+            updateStatusLabel.isHidden = false
+            updateStatusLabel.stringValue = localizer.checkingForUpdates
+            updateStatusLabel.textColor = .secondaryLabelColor
+            updateButton.title = localizer.checking
+            updateButton.isEnabled = false
+        case let .downloading(version):
+            updateStatusLabel.isHidden = false
+            updateStatusLabel.stringValue = localizer.downloadingUpdate(version)
+            updateStatusLabel.textColor = .secondaryLabelColor
+            updateButton.title = localizer.downloading
+            updateButton.isEnabled = false
+        case let .downloaded(version):
+            updateStatusLabel.isHidden = false
+            updateStatusLabel.stringValue = localizer.updateDownloaded(version)
+            updateStatusLabel.textColor = .systemGreen
+            updateButton.title = localizer.openInstaller
+            updateButton.isEnabled = true
+        case let .upToDate(version):
+            updateStatusLabel.isHidden = false
+            updateStatusLabel.stringValue = localizer.upToDate(version)
+            updateStatusLabel.textColor = .systemGreen
+            updateButton.title = localizer.checkAgain
+            updateButton.isEnabled = true
+        case let .available(version):
+            updateStatusLabel.isHidden = false
+            updateStatusLabel.stringValue = localizer.updateAvailable(version)
+            updateStatusLabel.textColor = .systemBlue
+            updateButton.title = localizer.checkAgain
+            updateButton.isEnabled = true
+        case let .failed(message):
+            updateStatusLabel.isHidden = false
+            updateStatusLabel.stringValue = message
+            updateStatusLabel.textColor = .systemRed
+            updateButton.title = localizer.retry
+            updateButton.isEnabled = true
+        }
+    }
+
+    @objc private func checkForUpdates(_ sender: Any?) {
+        onCheckForUpdates?()
+    }
 }
 
 @MainActor

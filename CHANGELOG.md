@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-07-17
+
+### Added
+
+- In-app GitHub Release update checks from the About page
+- Architecture-aware DMG downloads with SHA-256 verification and an explicit drag-to-Applications installation flow
+
+### Changed
+
+- Established `1.0.0` as the stable version baseline for future releases
+
 ## [0.1.0] - 2026-07-17
 
 ### Added
@@ -27,5 +38,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - No screen recording, accessibility, or input-monitoring permissions
 - No screen capture, OCR, analytics, or upload of screen content
 
-[Unreleased]: https://github.com/Liuhuazhong0801/secret-screen/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/Liuhuazhong0801/secret-screen/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/Liuhuazhong0801/secret-screen/compare/v0.1.0...v1.0.0
 [0.1.0]: https://github.com/Liuhuazhong0801/secret-screen/releases/tag/v0.1.0

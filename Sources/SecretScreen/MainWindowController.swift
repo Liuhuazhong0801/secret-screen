@@ -12,6 +12,7 @@ protocol MainWindowControllerDelegate: AnyObject {
     func mainWindowDidSetLaunchAtLoginEnabled(_ enabled: Bool) -> LaunchAtLoginUpdateResult
     func mainWindowDidSelectTheme(_ theme: AppTheme)
     func mainWindowDidSelectLanguage(_ language: AppLanguage)
+    func mainWindowDidRequestCheckForUpdates()
 }
 
 enum MainInterfaceSection: Int, CaseIterable {
@@ -54,6 +55,7 @@ final class MainWindowController: NSWindowController, NSTableViewDataSource, NST
     private var settingsPage: AppSettingsPageView
     private var aboutPage: AboutPageView
     private var currentPage: NSView?
+    private var softwareUpdateState: SoftwareUpdateViewState = .idle
     private(set) var currentSection: MainInterfaceSection = .overview
 
     var isWindowVisible: Bool { window?.isVisible ?? false }
@@ -117,6 +119,7 @@ final class MainWindowController: NSWindowController, NSTableViewDataSource, NST
         shortcutsPage = ShortcutsPageView(localizer: localizer)
         settingsPage = AppSettingsPageView(localizer: localizer)
         aboutPage = AboutPageView(localizer: localizer)
+        aboutPage.setUpdateState(softwareUpdateState)
         configureActions()
 
         sidebarTable.reloadData()
@@ -151,6 +154,11 @@ final class MainWindowController: NSWindowController, NSTableViewDataSource, NST
 
     func accessibilityDisplayOptionsDidChange() {
         overviewPage.preview.accessibilityDisplayOptionsDidChange()
+    }
+
+    func updateSoftwareUpdateState(_ state: SoftwareUpdateViewState) {
+        softwareUpdateState = state
+        aboutPage.setUpdateState(state)
     }
 
     func tearDown() {
@@ -324,6 +332,9 @@ final class MainWindowController: NSWindowController, NSTableViewDataSource, NST
         }
         settingsPage.onLanguageChanged = { [weak self] language in
             self?.delegate?.mainWindowDidSelectLanguage(language)
+        }
+        aboutPage.onCheckForUpdates = { [weak self] in
+            self?.delegate?.mainWindowDidRequestCheckForUpdates()
         }
     }
 

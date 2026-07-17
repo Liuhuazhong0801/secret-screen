@@ -10,6 +10,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, StatusMenuControllerDe
     private var mainWindowController: MainWindowController?
     private var overlayHotKey: GlobalHotKey?
     private var spotlightHotKey: GlobalHotKey?
+    private let softwareUpdateService = SoftwareUpdateService()
+    private var softwareUpdateTask: Task<Void, Never>?
+    private var downloadedInstallerURL: URL?
     private(set) var isOverlayHotKeyAvailable = false
     private(set) var isSpotlightHotKeyAvailable = false
 
@@ -54,6 +57,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, StatusMenuControllerDe
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        softwareUpdateTask?.cancel()
+        softwareUpdateTask = nil
         NSWorkspace.shared.notificationCenter.removeObserver(self)
         overlayHotKey?.unregister()
         spotlightHotKey?.unregister()
@@ -108,6 +113,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, StatusMenuControllerDe
         Task { @MainActor [weak self] in
             guard self?.preferences?.appLanguage == language else { return }
             self?.updatePresentationLanguage(language)
+        }
+    }
+    func mainWindowDidRequestCheckForUpdates() {
+        if
+            let installerURL = downloadedInstallerURL,
+            FileManager.default.fileExists(atPath: installerURL.path)
+        {
+            presentInstallerReadyAlert(installerURL: installerURL)
+        } else {
+            downloadedInstallerURL = nil
+            checkForSoftwareUpdate()
         }
     }
 
@@ -214,6 +230,102 @@ final class AppDelegate: NSObject, NSApplicationDelegate, StatusMenuControllerDe
         if enabled, service.status == .requiresApproval { return .requiresApproval }
         let matchesRequestedState = (service.status == .enabled) == enabled
         return matchesRequestedState ? .success : .unavailable
+    }
+
+    private func checkForSoftwareUpdate() {
+        guard softwareUpdateTask == nil else { return }
+        let currentVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0"
+        mainWindowController?.updateSoftwareUpdateState(.checking)
+
+        softwareUpdateTask = Task { @MainActor [weak self] in
+            guard let self else { return }
+            defer { softwareUpdateTask = nil }
+            do {
+                guard let update = try await softwareUpdateService.latestUpdate(currentVersion: currentVersion) else {
+                    mainWindowController?.updateSoftwareUpdateState(.upToDate(version: currentVersion))
+                    return
+                }
+
+                mainWindowController?.updateSoftwareUpdateState(.available(version: update.displayVersion))
+                switch presentUpdateAvailableAlert(currentVersion: currentVersion, update: update) {
+                case .alertFirstButtonReturn:
+                    mainWindowController?.updateSoftwareUpdateState(.downloading(version: update.displayVersion))
+                    let installerURL = try await softwareUpdateService.downloadAndVerify(update)
+                    downloadedInstallerURL = installerURL
+                    mainWindowController?.updateSoftwareUpdateState(.downloaded(version: update.displayVersion))
+                    presentInstallerReadyAlert(installerURL: installerURL)
+                case .alertSecondButtonReturn:
+                    NSWorkspace.shared.open(update.releasePageURL)
+                default:
+                    break
+                }
+            } catch is CancellationError {
+                mainWindowController?.updateSoftwareUpdateState(.idle)
+            } catch {
+                mainWindowController?.updateSoftwareUpdateState(.failed(message: softwareUpdateErrorMessage(error)))
+            }
+        }
+    }
+
+    private func presentUpdateAvailableAlert(
+        currentVersion: String,
+        update: SoftwareUpdate
+    ) -> NSApplication.ModalResponse {
+        let localizer = Localizer(language: preferences?.appLanguage ?? .english)
+        let alert = NSAlert()
+        alert.alertStyle = .informational
+        alert.messageText = localizer.updateFoundTitle
+        alert.informativeText = localizer.updateFoundMessage(
+            current: currentVersion,
+            latest: update.displayVersion
+        )
+        alert.addButton(withTitle: localizer.downloadUpdate)
+        alert.addButton(withTitle: localizer.viewReleaseNotes)
+        alert.addButton(withTitle: localizer.cancel)
+        NSApp.activate(ignoringOtherApps: true)
+        return alert.runModal()
+    }
+
+    private func presentInstallerReadyAlert(installerURL: URL) {
+        let localizer = Localizer(language: preferences?.appLanguage ?? .english)
+        let alert = NSAlert()
+        alert.alertStyle = .informational
+        alert.messageText = localizer.updateReadyTitle
+        alert.informativeText = localizer.updateReadyMessage(fileName: installerURL.lastPathComponent)
+        alert.addButton(withTitle: localizer.openInstallerAndQuit)
+        alert.addButton(withTitle: localizer.later)
+        NSApp.activate(ignoringOtherApps: true)
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+
+        if NSWorkspace.shared.open(installerURL) {
+            NSApp.terminate(nil)
+        } else {
+            mainWindowController?.updateSoftwareUpdateState(
+                .failed(message: localizer.updateErrorOpenInstaller)
+            )
+        }
+    }
+
+    private func softwareUpdateErrorMessage(_ error: Error) -> String {
+        let localizer = Localizer(language: preferences?.appLanguage ?? .english)
+        if error is URLError { return localizer.updateErrorNetwork }
+        guard let updateError = error as? SoftwareUpdateError else {
+            return localizer.updateErrorUnknown
+        }
+        switch updateError {
+        case .invalidResponse:
+            return localizer.updateErrorNetwork
+        case .invalidCurrentVersion, .invalidRelease:
+            return localizer.updateErrorInvalidRelease
+        case .noCompatibleAsset:
+            return localizer.updateErrorNoCompatibleAsset
+        case .missingDigest:
+            return localizer.updateErrorMissingDigest
+        case .checksumMismatch:
+            return localizer.updateErrorChecksumMismatch
+        case .downloadsDirectoryUnavailable:
+            return localizer.updateErrorDownloadsDirectory
+        }
     }
 
     private func setHotKey(_ hotKey: GlobalHotKey, available: Bool, for action: ShortcutAction) {

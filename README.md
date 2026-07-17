@@ -22,6 +22,7 @@ Secret Screen is a native macOS visual privacy mask built with Swift and AppKit.
 - Menu bar controls and optional launch at login
 - Light, dark, and system themes
 - Chinese and English interfaces
+- Update checks from the About page, with SHA-256 verification before the user installs the downloaded DMG
 - No screen recording, accessibility, or input-monitoring permission required
 - No screen capture, OCR, analytics, or upload of screen content
 
@@ -30,7 +31,7 @@ Protection is off whenever the app starts. The main window opens automatically o
 ## Requirements
 
 - macOS 13 Ventura or later
-- Apple Silicon Mac for the prebuilt `v0.1.0` release
+- Apple Silicon Mac for the prebuilt `v1.0.0` release
 
 ## Install
 
@@ -50,7 +51,7 @@ Use this safer installation flow:
 2. Put both files in the same directory and verify the DMG before opening it:
 
    ```bash
-   shasum -a 256 -c Secret-Screen-v0.1.0-macOS-arm64.dmg.sha256
+   shasum -a 256 -c Secret-Screen-v1.0.0-macOS-arm64.dmg.sha256
    ```
 
 3. Continue only if Terminal reports `OK`.
@@ -73,6 +74,8 @@ Both shortcuts can be changed from the Shortcuts page. Conflicts with macOS or o
 
 The project uses SwiftPM and AppKit with no third-party runtime dependencies. A full Xcode installation is not required; Swift 6.1 command-line tools are sufficient.
 
+`VERSION` is the source of truth for the public version and currently starts at `1.0.0`. Future releases should increment it using Semantic Versioning; `BUILD_NUMBER` must also increase for every distributed build.
+
 ```bash
 make test
 make app
@@ -81,7 +84,7 @@ make app
 Build outputs:
 
 - `dist/Secret Screen.app`
-- `dist/Secret-Screen-v0.1.0-macOS-arm64.dmg` after `make dmg`
+- `dist/Secret-Screen-v1.0.0-macOS-arm64.dmg` after `make dmg`
 
 `make dmg` uses Finder to save the drag-to-Applications layout, so it must run in an interactive macOS session.
 

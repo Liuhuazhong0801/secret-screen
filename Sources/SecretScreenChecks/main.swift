@@ -355,10 +355,20 @@ private func runPresentationChecks(_ runner: inout CheckRunner) {
     runner.check(frosted.launchAtLoginRequiresApproval, "展示状态应保留登录项审批状态")
 }
 
+private func runVersionChecks(_ runner: inout CheckRunner) {
+    runner.check(AppVersion("v0.2.0") == AppVersion("0.2"), "版本比较应忽略 v 前缀和末尾零")
+    runner.check(AppVersion("0.10.0")! > AppVersion("0.9.9")!, "版本比较不应按字符串顺序判断")
+    runner.check(AppVersion("1.0.1")! > AppVersion("1.0")!, "版本比较应支持不同组件数量")
+    runner.check(AppVersion("2.0.0-beta.1") == AppVersion("2"), "稳定版检查应忽略标签后缀")
+    runner.check(AppVersion("release-1.0") == nil, "无效版本标签应被拒绝")
+    runner.check(AppVersion("") == nil, "空版本号应被拒绝")
+}
+
 private var runner = CheckRunner()
 runGeometryChecks(&runner)
 runPreferenceChecks(&runner)
 runPresentationChecks(&runner)
+runVersionChecks(&runner)
 
 if runner.failures.isEmpty {
     print("SecretScreenChecks: \(runner.passed) checks passed")

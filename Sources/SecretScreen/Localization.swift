@@ -62,6 +62,53 @@ struct Localizer {
     var chinese: String { "中文" }
     var english: String { "English" }
     var version: String { pick("版本", "Version") }
+    var softwareUpdate: String { pick("软件更新", "Software Update") }
+    var checkForUpdates: String { pick("检查更新", "Check for Updates") }
+    var checkingForUpdates: String { pick("检查中…", "Checking…") }
+    var checking: String { pick("正在检查…", "Checking…") }
+    var downloading: String { pick("正在下载…", "Downloading…") }
+    var openInstaller: String { pick("打开安装镜像", "Open Installer") }
+    var checkAgain: String { pick("再次检查", "Check Again") }
+    var retry: String { pick("重试", "Retry") }
+    func downloadingUpdate(_ version: String) -> String {
+        pick("正在下载并校验 \(version)…", "Downloading and verifying \(version)…")
+    }
+    func updateDownloaded(_ version: String) -> String {
+        pick("\(version) 已下载并通过校验", "\(version) is downloaded and verified")
+    }
+    func upToDate(_ version: String) -> String {
+        pick("当前已是最新版本（\(version)）", "You’re up to date (\(version))")
+    }
+    func updateAvailable(_ version: String) -> String {
+        pick("发现新版本 \(version)", "Version \(version) is available")
+    }
+    var updateFoundTitle: String { pick("发现新版本", "Update Available") }
+    func updateFoundMessage(current: String, latest: String) -> String {
+        pick(
+            "当前版本：\(current)\n最新版本：\(latest)\n\n下载内容将使用该 Release 发布的 SHA-256 校验文件进行验证。",
+            "Current version: \(current)\nLatest version: \(latest)\n\nThe download will be verified against the SHA-256 checksum file published with the Release."
+        )
+    }
+    var downloadUpdate: String { pick("下载更新", "Download Update") }
+    var viewReleaseNotes: String { pick("查看发布说明", "View Release Notes") }
+    var cancel: String { pick("取消", "Cancel") }
+    var updateReadyTitle: String { pick("更新已下载并校验", "Update Downloaded and Verified") }
+    func updateReadyMessage(fileName: String) -> String {
+        pick(
+            "安装镜像已保存到“下载”文件夹：\n\(fileName)\n\n继续后 Secret Screen 会退出并打开安装镜像。请将新版拖入“应用程序”并确认替换。",
+            "The installer was saved in Downloads:\n\(fileName)\n\nContinuing will quit Secret Screen and open the disk image. Drag the new version to Applications and confirm replacement."
+        )
+    }
+    var openInstallerAndQuit: String { pick("退出并打开安装镜像", "Quit and Open Installer") }
+    var later: String { pick("稍后", "Later") }
+    var updateErrorNetwork: String { pick("无法连接 GitHub，请检查网络后重试。", "Could not reach GitHub. Check your connection and try again.") }
+    var updateErrorInvalidRelease: String { pick("Release 信息无效，已停止更新。", "The Release information is invalid. The update was stopped.") }
+    var updateErrorNoCompatibleAsset: String { pick("没有找到适用于当前 Mac 的 DMG。", "No compatible DMG was found for this Mac.") }
+    var updateErrorMissingDigest: String { pick("Release 未提供有效的 SHA-256 摘要，已停止下载。", "The Release has no valid SHA-256 digest. The download was stopped.") }
+    var updateErrorChecksumMismatch: String { pick("下载文件校验失败，文件可能不完整或已被修改。", "The downloaded file failed verification and may be incomplete or modified.") }
+    var updateErrorDownloadsDirectory: String { pick("无法访问“下载”文件夹。", "The Downloads folder is unavailable.") }
+    var updateErrorUnknown: String { pick("检查更新失败，请稍后重试。", "The update check failed. Try again later.") }
+    var updateErrorOpenInstaller: String { pick("无法打开安装镜像，请到“下载”文件夹手动打开。", "Could not open the installer. Open it manually from Downloads.") }
     var aboutDescription: String {
         pick(
             "Secret Screen 是一个原生 macOS 视觉隐私遮罩工具。它不会读取或上传屏幕内容，也不申请屏幕录制、辅助功能或输入监控权限。",

@@ -29,6 +29,13 @@ To build and launch the app locally:
 make run
 ```
 
+## Versioning
+
+- Treat the root `VERSION` file as the only public-version source. The stable baseline is `1.0.0`.
+- Increment the patch version for compatible fixes, the minor version for compatible features, and the major version for breaking changes.
+- Increment `BUILD_NUMBER` for every distributed build.
+- Update `CHANGELOG.md` and add matching release notes under `docs/releases/` before publishing a release.
+
 ## Pull requests
 
 1. Fork the repository and create a focused branch.

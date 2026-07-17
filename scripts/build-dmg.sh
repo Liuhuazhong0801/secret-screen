@@ -5,7 +5,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP_NAME="Secret Screen"
 APP_PATH="$ROOT_DIR/dist/$APP_NAME.app"
-VERSION="0.1.0"
+VERSION="$(/bin/cat "$ROOT_DIR/VERSION")"
 
 "$ROOT_DIR/scripts/build-app.sh"
 
