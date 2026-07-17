@@ -1,0 +1,31 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-07-17
+
+### Added
+
+- Native AppKit main window and menu bar controls
+- Multi-display click-through privacy overlays
+- Solid black, dimmed, and frosted-glass styles
+- Configurable mouse spotlight size and dimmed transparency
+- Customizable global keyboard shortcuts with conflict handling
+- Light, dark, and system themes
+- Chinese and English interfaces
+- Native launch-at-login support with menu-bar-only startup
+- First-launch-only main window presentation
+- Apple Silicon DMG packaging with a drag-to-Applications layout
+- Dependency-free regression checks for settings and geometry
+
+### Privacy
+
+- No screen recording, accessibility, or input-monitoring permissions
+- No screen capture, OCR, analytics, or upload of screen content
+
+[Unreleased]: https://github.com/Liuhuazhong0801/secret-screen/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Liuhuazhong0801/secret-screen/releases/tag/v0.1.0

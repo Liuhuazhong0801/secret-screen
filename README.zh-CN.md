@@ -1,0 +1,92 @@
+# Secret Screen
+
+[English](README.md)
+
+Secret Screen 是一个使用 Swift 和 AppKit 开发的原生 macOS 视觉隐私遮罩。开启后，它会在所有显示器上创建点击穿透的遮罩，并可在鼠标附近保留可配置的聚光区域，减少屏幕信息被旁人意外看到的风险。
+
+![macOS 13+](https://img.shields.io/badge/macOS-13%2B-black)
+![Swift 6.1](https://img.shields.io/badge/Swift-6.1-orange)
+![License MIT](https://img.shields.io/badge/License-MIT-blue)
+[![CI](https://github.com/Liuhuazhong0801/secret-screen/actions/workflows/ci.yml/badge.svg)](https://github.com/Liuhuazhong0801/secret-screen/actions/workflows/ci.yml)
+
+> Secret Screen 是视觉辅助工具，不是物理防窥膜。它不能阻止截图、录屏、远程桌面捕获或外部摄像头拍摄。
+
+## 功能
+
+- 原生 AppKit 主界面，包含概览、快捷键、设置和关于页面
+- 纯黑、深色半透明、毛玻璃三种遮罩样式
+- 可关闭的鼠标聚光，以及小、中、大三档聚光区域
+- 深色半透明支持 10%–90% 自定义遮罩透明度
+- 支持多显示器及负坐标显示器布局
+- 两组可自定义全局快捷键
+- 菜单栏控制与可选开机自启动
+- 跟随系统、浅色、深色三种主题
+- 中文和英文界面
+- 不申请录屏、辅助功能或输入监控权限
+- 不截图、不做 OCR、不收集分析数据、不上传屏幕内容
+
+每次启动时防窥遮罩都保持关闭。主界面只会在首次启动时自动打开；后续手动启动或开机自启动都只驻留菜单栏，直到用户选择“打开主界面”。
+
+## 系统要求
+
+- macOS 13 Ventura 或更高版本
+- `v0.1.0` 预构建版本仅支持 Apple Silicon Mac
+
+## 安装
+
+1. 从 [GitHub Releases](../../releases/latest) 下载最新 Apple Silicon DMG。
+2. 打开 DMG。
+3. 将 **Secret Screen** 拖入 **Applications**。
+4. 从“应用程序”目录启动 Secret Screen。
+
+当前社区构建使用本机临时签名，没有经过 Apple Developer ID 公证。首次启动时 macOS 可能会阻止运行。如果你确认下载来源可信，请先尝试打开一次，再进入“系统设置 → 隐私与安全性”，点击“仍要打开”。请勿全局关闭 Gatekeeper。
+
+每个 DMG Release 附件都会同时提供 SHA-256 校验文件。
+
+## 默认快捷键
+
+| 功能 | 快捷键 |
+| --- | --- |
+| 开启/关闭防窥 | `⌃⌥P` |
+| 开启/关闭鼠标聚光 | `⌃⌥L` |
+
+两组快捷键都可以在“快捷键”页面修改。若与 macOS 或其他应用冲突，应用会提示冲突，并保留上一次可用的组合键。
+
+## 从源码构建
+
+项目使用 SwiftPM 和 AppKit，不包含第三方运行时依赖。无需安装完整 Xcode，Swift 6.1 命令行工具即可构建。
+
+```bash
+make test
+make app
+```
+
+构建产物：
+
+- `dist/Secret Screen.app`
+- 执行 `make dmg` 后生成 `dist/Secret-Screen-v0.1.0-macOS-arm64.dmg`
+
+`make dmg` 会通过 Finder 保存“拖入应用程序”的窗口布局，因此需要在已登录的 macOS 图形界面会话中运行。
+
+## 隐私模型
+
+Secret Screen 使用透明、点击穿透的 `NSPanel` 在本地绘制遮罩，不读取真实显示器的像素。键盘、鼠标、滚动和窗口操作仍会传递给遮罩下方的应用。
+
+应用内效果预览是本地绘制的静态模拟画面，不会访问真实屏幕内容。
+
+## 项目结构
+
+```text
+Sources/SecretScreen/        AppKit 应用和遮罩界面
+Sources/SecretScreenCore/    设置、几何计算和展示状态
+Sources/SecretScreenChecks/  无第三方依赖的回归检查
+scripts/                     App 和 DMG 打包脚本
+```
+
+## 参与贡献
+
+欢迎提交贡献。创建 Pull Request 前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)，安全问题请参阅 [SECURITY.md](SECURITY.md)。
+
+## 开源许可证
+
+Secret Screen 使用 [MIT License](LICENSE)。
