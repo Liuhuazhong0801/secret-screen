@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-07-17
+
+### Changed
+
+- Replace the original shield artwork with a new privacy-lens app icon
+
+### Fixed
+
+- Hide the Dock icon when the main window closes while keeping menu bar controls available
+
 ## [1.0.0] - 2026-07-17
 
 ### Added
@@ -38,6 +48,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - No screen recording, accessibility, or input-monitoring permissions
 - No screen capture, OCR, analytics, or upload of screen content
 
-[Unreleased]: https://github.com/Liuhuazhong0801/secret-screen/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/Liuhuazhong0801/secret-screen/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/Liuhuazhong0801/secret-screen/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Liuhuazhong0801/secret-screen/compare/v0.1.0...v1.0.0
 [0.1.0]: https://github.com/Liuhuazhong0801/secret-screen/releases/tag/v0.1.0

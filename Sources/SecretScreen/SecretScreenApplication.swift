@@ -19,7 +19,7 @@ enum SecretScreenApplication {
         let application = NSApplication.shared
         let delegate = AppDelegate()
         application.delegate = delegate
-        _ = application.setActivationPolicy(.regular)
+        _ = application.setActivationPolicy(.accessory)
         application.run()
         withExtendedLifetime(delegate) {}
     }

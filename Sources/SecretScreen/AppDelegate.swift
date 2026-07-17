@@ -25,7 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, StatusMenuControllerDe
     var spotlightShortcut: KeyboardShortcut { preferences?.spotlightShortcut ?? .defaultSpotlightToggle }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        _ = NSApp.setActivationPolicy(.regular)
+        _ = NSApp.setActivationPolicy(.accessory)
         NSApp.applicationIconImage = AppIconFactory.makeImage(size: 512)
 
         let preferences = PreferencesStore()
@@ -125,6 +125,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, StatusMenuControllerDe
             downloadedInstallerURL = nil
             checkForSoftwareUpdate()
         }
+    }
+    func mainWindowWillShow() {
+        _ = NSApp.setActivationPolicy(.regular)
+    }
+    func mainWindowWillClose() {
+        _ = NSApp.setActivationPolicy(.accessory)
     }
 
     @objc private func showAbout(_ sender: Any?) { mainWindowController?.show(section: .about) }

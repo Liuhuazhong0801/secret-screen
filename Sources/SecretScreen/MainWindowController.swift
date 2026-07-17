@@ -13,6 +13,8 @@ protocol MainWindowControllerDelegate: AnyObject {
     func mainWindowDidSelectTheme(_ theme: AppTheme)
     func mainWindowDidSelectLanguage(_ language: AppLanguage)
     func mainWindowDidRequestCheckForUpdates()
+    func mainWindowWillShow()
+    func mainWindowWillClose()
 }
 
 enum MainInterfaceSection: Int, CaseIterable {
@@ -145,6 +147,7 @@ final class MainWindowController: NSWindowController, NSTableViewDataSource, NST
             show(section: .overview, activate: activate)
             return
         }
+        delegate?.mainWindowWillShow()
         showWindow(nil)
         window?.makeKeyAndOrderFront(nil)
         if activate {
@@ -154,6 +157,11 @@ final class MainWindowController: NSWindowController, NSTableViewDataSource, NST
 
     func accessibilityDisplayOptionsDidChange() {
         overviewPage.preview.accessibilityDisplayOptionsDidChange()
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        guard notification.object as? NSWindow === window else { return }
+        delegate?.mainWindowWillClose()
     }
 
     func updateSoftwareUpdateState(_ state: SoftwareUpdateViewState) {

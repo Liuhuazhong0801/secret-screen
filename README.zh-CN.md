@@ -31,7 +31,7 @@ Secret Screen 是一个使用 Swift 和 AppKit 开发的原生 macOS 视觉隐�
 ## 系统要求
 
 - macOS 13 Ventura 或更高版本
-- `v1.0.0` 预构建版本仅支持 Apple Silicon Mac
+- `v1.0.1` 预构建版本仅支持 Apple Silicon Mac
 
 ## 安装
 
@@ -51,7 +51,7 @@ Secret Screen 是一个使用 Swift 和 AppKit 开发的原生 macOS 视觉隐�
 2. 将两个文件放在同一目录，在打开 DMG 前执行校验：
 
    ```bash
-   shasum -a 256 -c Secret-Screen-v1.0.0-macOS-arm64.dmg.sha256
+   shasum -a 256 -c Secret-Screen-v1.0.1-macOS-arm64.dmg.sha256
    ```
 
 3. 只有终端显示 `OK` 时才继续安装。
@@ -84,7 +84,7 @@ make app
 构建产物：
 
 - `dist/Secret Screen.app`
-- 执行 `make dmg` 后生成 `dist/Secret-Screen-v1.0.0-macOS-arm64.dmg`
+- 执行 `make dmg` 后生成 `dist/Secret-Screen-v1.0.1-macOS-arm64.dmg`
 
 `make dmg` 会通过 Finder 保存“拖入应用程序”的窗口布局，因此需要在已登录的 macOS 图形界面会话中运行。
 
@@ -100,6 +100,7 @@ Secret Screen 使用透明、点击穿透的 `NSPanel` 在本地绘制遮罩，�
 Sources/SecretScreen/        AppKit 应用和遮罩界面
 Sources/SecretScreenCore/    设置、几何计算和展示状态
 Sources/SecretScreenChecks/  无第三方依赖的回归检查
+Assets/Brand/                App 图标源文件
 scripts/                     App 和 DMG 打包脚本
 ```
 

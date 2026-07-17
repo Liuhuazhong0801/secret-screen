@@ -85,6 +85,40 @@ enum AppIconFactory {
     }
 
     private static func draw(in rect: NSRect) {
+        if let sourceIcon {
+            NSGraphicsContext.current?.imageInterpolation = .high
+            sourceIcon.draw(
+                in: rect,
+                from: NSRect(origin: .zero, size: sourceIcon.size),
+                operation: .sourceOver,
+                fraction: 1,
+                respectFlipped: true,
+                hints: [.interpolation: NSImageInterpolation.high]
+            )
+            return
+        }
+
+        drawFallback(in: rect)
+    }
+
+    private static let sourceIcon: NSImage? = {
+        if let bundledURL = Bundle.main.url(forResource: "AppIcon", withExtension: "png"),
+           let image = NSImage(contentsOf: bundledURL) {
+            return image
+        }
+
+        let repositoryRoot = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let sourceURL = repositoryRoot
+            .appendingPathComponent("Assets", isDirectory: true)
+            .appendingPathComponent("Brand", isDirectory: true)
+            .appendingPathComponent("app-icon-1024.png")
+        return NSImage(contentsOf: sourceURL)
+    }()
+
+    private static func drawFallback(in rect: NSRect) {
         let scale = rect.width / 1_024
         func point(_ x: CGFloat, _ y: CGFloat) -> NSPoint {
             NSPoint(x: rect.minX + x * scale, y: rect.minY + y * scale)

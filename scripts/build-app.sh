@@ -22,6 +22,7 @@ BIN_DIR="$("$ROOT_DIR/scripts/swiftpm.sh" build --configuration "$CONFIGURATION"
 rm -rf "$APP_DIR"
 mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
 /usr/bin/install -m 755 "$BIN_DIR/$EXECUTABLE_NAME" "$MACOS_DIR/$EXECUTABLE_NAME"
+/usr/bin/install -m 644 "$ROOT_DIR/Assets/Brand/app-icon-1024.png" "$RESOURCES_DIR/AppIcon.png"
 
 "$BIN_DIR/$EXECUTABLE_NAME" --generate-app-icon "$RESOURCES_DIR/AppIcon.icns"
 

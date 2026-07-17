@@ -31,7 +31,7 @@ Protection is off whenever the app starts. The main window opens automatically o
 ## Requirements
 
 - macOS 13 Ventura or later
-- Apple Silicon Mac for the prebuilt `v1.0.0` release
+- Apple Silicon Mac for the prebuilt `v1.0.1` release
 
 ## Install
 
@@ -51,7 +51,7 @@ Use this safer installation flow:
 2. Put both files in the same directory and verify the DMG before opening it:
 
    ```bash
-   shasum -a 256 -c Secret-Screen-v1.0.0-macOS-arm64.dmg.sha256
+   shasum -a 256 -c Secret-Screen-v1.0.1-macOS-arm64.dmg.sha256
    ```
 
 3. Continue only if Terminal reports `OK`.
@@ -84,7 +84,7 @@ make app
 Build outputs:
 
 - `dist/Secret Screen.app`
-- `dist/Secret-Screen-v1.0.0-macOS-arm64.dmg` after `make dmg`
+- `dist/Secret-Screen-v1.0.1-macOS-arm64.dmg` after `make dmg`
 
 `make dmg` uses Finder to save the drag-to-Applications layout, so it must run in an interactive macOS session.
 
@@ -100,6 +100,7 @@ The in-app preview is a locally drawn static simulation and does not access real
 Sources/SecretScreen/        AppKit application and overlay UI
 Sources/SecretScreenCore/    Settings, geometry, and presentation state
 Sources/SecretScreenChecks/  Dependency-free regression checks
+Assets/Brand/                App icon source artwork
 scripts/                     App and DMG packaging scripts
 ```
 
