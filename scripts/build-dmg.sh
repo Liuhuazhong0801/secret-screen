@@ -18,8 +18,8 @@ esac
 
 DMG_PATH="$ROOT_DIR/dist/Secret-Screen-v$VERSION-macOS-$ARCH_LABEL.dmg"
 CHECKSUM_PATH="$DMG_PATH.sha256"
-STAGING_DIR="$(/usr/bin/mktemp -d "$ROOT_DIR/dist/.dmg-staging.XXXXXX")"
-RW_DMG="$ROOT_DIR/dist/.Secret-Screen-v$VERSION-macOS-$ARCH_LABEL.rw.dmg"
+STAGING_DIR="$(/usr/bin/mktemp -d "$ROOT_DIR/dist/dmg-staging.XXXXXX")"
+MOUNT_DIR="$(/usr/bin/mktemp -d "$ROOT_DIR/dist/.dmg-mount.XXXXXX")"
 DEVICE=""
 
 cleanup() {
@@ -27,7 +27,7 @@ cleanup() {
         /usr/bin/hdiutil detach "$DEVICE" -force >/dev/null 2>&1 || true
     fi
     /bin/rm -rf "$STAGING_DIR"
-    /bin/rm -f "$RW_DMG"
+    /bin/rm -rf "$MOUNT_DIR"
 }
 trap cleanup EXIT
 
@@ -37,34 +37,41 @@ trap cleanup EXIT
 
 /bin/rm -f "$DMG_PATH"
 /bin/rm -f "$CHECKSUM_PATH"
-/bin/rm -f "$RW_DMG"
+/usr/bin/osascript "$ROOT_DIR/scripts/configure-dmg.applescript" "$STAGING_DIR"
+for _ in {1..40}; do
+    [[ -f "$STAGING_DIR/.DS_Store" ]] && break
+    /bin/sleep 0.25
+done
+if [[ ! -f "$STAGING_DIR/.DS_Store" ]]; then
+    echo "Finder did not persist the DMG layout (.DS_Store is missing)." >&2
+    exit 1
+fi
+
 /usr/bin/hdiutil create \
     -volname "$APP_NAME" \
     -srcfolder "$STAGING_DIR" \
-    -format UDRW \
-    -ov \
-    "$RW_DMG"
-
-DEVICE="$(
-    /usr/bin/hdiutil attach \
-        -readwrite \
-        -noverify \
-        -noautoopen \
-        "$RW_DMG" | /usr/bin/awk 'NR == 1 { print $1 }'
-)"
-
-/usr/bin/osascript "$ROOT_DIR/scripts/configure-dmg.applescript" "$APP_NAME"
-/bin/sync
-/usr/bin/hdiutil detach "$DEVICE"
-DEVICE=""
-
-/usr/bin/hdiutil convert "$RW_DMG" \
     -format UDZO \
     -imagekey zlib-level=9 \
     -ov \
-    -o "$DMG_PATH"
+    "$DMG_PATH"
 
 /usr/bin/hdiutil verify "$DMG_PATH"
+
+DEVICE="$(
+    /usr/bin/hdiutil attach \
+        -readonly \
+        -noverify \
+        -noautoopen \
+        -mountpoint "$MOUNT_DIR" \
+        "$DMG_PATH" | /usr/bin/awk 'NR == 1 { print $1 }'
+)"
+if [[ ! -f "$MOUNT_DIR/.DS_Store" ]]; then
+    echo "Final DMG is missing its Finder layout (.DS_Store)." >&2
+    exit 1
+fi
+/usr/bin/hdiutil detach "$DEVICE"
+DEVICE=""
+
 /usr/bin/codesign --verify --deep --strict --verbose=2 "$APP_PATH"
 
 echo "Built: $DMG_PATH"

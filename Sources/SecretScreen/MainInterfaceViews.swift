@@ -543,7 +543,7 @@ final class AboutPageView: PageShellView {
             updateStatusLabel.isHidden = false
             updateStatusLabel.stringValue = localizer.updateDownloaded(version)
             updateStatusLabel.textColor = .systemGreen
-            updateButton.title = localizer.openInstaller
+            updateButton.title = localizer.installAndRelaunch
             updateButton.isEnabled = true
         case let .upToDate(version):
             updateStatusLabel.isHidden = false

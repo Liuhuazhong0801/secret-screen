@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-07-17
+
+### Added
+
+- Sparkle 2 automatic updates with EdDSA-signed archives and feeds
+- Reproducible Sparkle appcast generation for GitHub Release assets
+
+### Changed
+
+- Simplify software-update messages by removing implementation-specific checksum wording from the interface
+- Replace the manual drag-to-Applications update flow with install-and-relaunch
+
+### Fixed
+
+- Fail DMG packaging when Finder does not persist the drag-to-Applications layout
+
 ## [1.0.1] - 2026-07-17
 
 ### Changed
