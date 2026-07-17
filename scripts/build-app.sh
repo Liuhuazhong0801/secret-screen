@@ -18,12 +18,34 @@ SPARKLE_FRAMEWORK_SOURCE="$ROOT_DIR/.build/artifacts/sparkle/Sparkle/Sparkle.xcf
 
 cd "$ROOT_DIR"
 
-"$ROOT_DIR/scripts/swiftpm.sh" build --configuration "$CONFIGURATION" --product "$EXECUTABLE_NAME"
-BIN_DIR="$("$ROOT_DIR/scripts/swiftpm.sh" build --configuration "$CONFIGURATION" --show-bin-path)"
+for arch in arm64 x86_64; do
+    "$ROOT_DIR/scripts/swiftpm.sh" build \
+        --configuration "$CONFIGURATION" \
+        --product "$EXECUTABLE_NAME" \
+        --arch "$arch"
+done
+
+ARM_BIN_DIR="$("$ROOT_DIR/scripts/swiftpm.sh" build --configuration "$CONFIGURATION" --arch arm64 --show-bin-path)"
+INTEL_BIN_DIR="$("$ROOT_DIR/scripts/swiftpm.sh" build --configuration "$CONFIGURATION" --arch x86_64 --show-bin-path)"
+ARM_BINARY="$ARM_BIN_DIR/$EXECUTABLE_NAME"
+INTEL_BINARY="$INTEL_BIN_DIR/$EXECUTABLE_NAME"
+
+if [[ ! -x "$ARM_BINARY" || ! -x "$INTEL_BINARY" ]]; then
+    echo "Missing one or more architecture-specific executables." >&2
+    exit 1
+fi
 
 rm -rf "$APP_DIR"
 mkdir -p "$MACOS_DIR" "$RESOURCES_DIR" "$FRAMEWORKS_DIR"
-/usr/bin/install -m 755 "$BIN_DIR/$EXECUTABLE_NAME" "$MACOS_DIR/$EXECUTABLE_NAME"
+/usr/bin/lipo -create \
+    "$ARM_BINARY" \
+    "$INTEL_BINARY" \
+    -output "$MACOS_DIR/$EXECUTABLE_NAME"
+/bin/chmod 755 "$MACOS_DIR/$EXECUTABLE_NAME"
+if ! /usr/bin/lipo "$MACOS_DIR/$EXECUTABLE_NAME" -verify_arch arm64 x86_64; then
+    echo "Failed to create a Universal 2 executable." >&2
+    exit 1
+fi
 /usr/bin/install -m 644 "$ROOT_DIR/Assets/Brand/app-icon-1024.png" "$RESOURCES_DIR/AppIcon.png"
 if [[ ! -d "$SPARKLE_FRAMEWORK_SOURCE" ]]; then
     echo "Missing Sparkle framework: $SPARKLE_FRAMEWORK_SOURCE" >&2
@@ -34,7 +56,15 @@ fi
     -add_rpath "@executable_path/../Frameworks" \
     "$MACOS_DIR/$EXECUTABLE_NAME"
 
-"$BIN_DIR/$EXECUTABLE_NAME" --generate-app-icon "$RESOURCES_DIR/AppIcon.icns"
+case "$(/usr/bin/uname -m)" in
+    arm64) ICON_GENERATOR="$ARM_BINARY" ;;
+    x86_64) ICON_GENERATOR="$INTEL_BINARY" ;;
+    *)
+        echo "Unsupported build host architecture: $(/usr/bin/uname -m)" >&2
+        exit 1
+        ;;
+esac
+"$ICON_GENERATOR" --generate-app-icon "$RESOURCES_DIR/AppIcon.icns"
 
 /usr/bin/plutil -create xml1 "$PLIST_PATH"
 /usr/bin/plutil -insert CFBundleDevelopmentRegion -string zh_CN "$PLIST_PATH"

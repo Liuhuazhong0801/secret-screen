@@ -9,12 +9,11 @@ VERSION="$(/bin/cat "$ROOT_DIR/VERSION")"
 
 "$ROOT_DIR/scripts/build-app.sh"
 
-ARCHS="$(/usr/bin/lipo -archs "$APP_PATH/Contents/MacOS/SecretScreen")"
-case "$ARCHS" in
-    arm64) ARCH_LABEL="arm64" ;;
-    x86_64) ARCH_LABEL="x86_64" ;;
-    *) ARCH_LABEL="universal" ;;
-esac
+if ! /usr/bin/lipo "$APP_PATH/Contents/MacOS/SecretScreen" -verify_arch arm64 x86_64; then
+    echo "Secret Screen.app is not a Universal 2 build." >&2
+    exit 1
+fi
+ARCH_LABEL="universal"
 
 DMG_PATH="$ROOT_DIR/dist/Secret-Screen-v$VERSION-macOS-$ARCH_LABEL.dmg"
 CHECKSUM_PATH="$DMG_PATH.sha256"

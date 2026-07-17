@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-07-17
+
+### Added
+
+- Universal 2 release builds supporting both Intel and Apple Silicon Macs in one DMG
+
+### Fixed
+
+- Generate each Sparkle appcast from an isolated staging directory so stale release archives cannot leak into a new feed
+
 ## [1.0.2] - 2026-07-17
 
 ### Added
@@ -64,7 +74,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - No screen recording, accessibility, or input-monitoring permissions
 - No screen capture, OCR, analytics, or upload of screen content
 
-[Unreleased]: https://github.com/Liuhuazhong0801/secret-screen/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/Liuhuazhong0801/secret-screen/compare/v1.0.3...HEAD
+[1.0.3]: https://github.com/Liuhuazhong0801/secret-screen/compare/v1.0.2...v1.0.3
+[1.0.2]: https://github.com/Liuhuazhong0801/secret-screen/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/Liuhuazhong0801/secret-screen/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Liuhuazhong0801/secret-screen/compare/v0.1.0...v1.0.0
 [0.1.0]: https://github.com/Liuhuazhong0801/secret-screen/releases/tag/v0.1.0
