@@ -80,7 +80,7 @@ esac
 /usr/bin/plutil -insert LSMinimumSystemVersion -string 13.0 "$PLIST_PATH"
 /usr/bin/plutil -insert NSHighResolutionCapable -bool true "$PLIST_PATH"
 /usr/bin/plutil -insert NSPrincipalClass -string NSApplication "$PLIST_PATH"
-/usr/bin/plutil -insert SUFeedURL -string "https://www.secret-screen.cn/appcast.xml" "$PLIST_PATH"
+/usr/bin/plutil -insert SUFeedURL -string "https://liuhuazhong0801.github.io/secret-screen/appcast.xml" "$PLIST_PATH"
 /usr/bin/plutil -insert SUPublicEDKey -string "UJSdTqSKl/+MYpPpHWB3w9yyN8SmWh8jmX6NCA3THWI=" "$PLIST_PATH"
 /usr/bin/plutil -insert SUEnableAutomaticChecks -bool false "$PLIST_PATH"
 /usr/bin/plutil -insert SUAllowsAutomaticUpdates -bool true "$PLIST_PATH"

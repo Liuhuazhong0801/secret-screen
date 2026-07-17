@@ -1,0 +1,91 @@
+name: Publish Update Feed
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish, for example v1.0.3
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: macos-15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event.release.tag_name }}
+
+    steps:
+      - name: Checkout release
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Download Universal release
+        run: |
+          mkdir -p feed
+          gh release download "$TAG" \
+            --pattern "Secret-Screen-$TAG-macOS-universal.dmg" \
+            --dir feed
+
+      - name: Generate signed Sparkle appcast
+        env:
+          SPARKLE_ED_PRIVATE_KEY: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}
+        run: |
+          SPARKLE_BIN_DIR="$(./scripts/install-sparkle-tools.sh)"
+          printf '%s' "$SPARKLE_ED_PRIVATE_KEY" | \
+            "$SPARKLE_BIN_DIR/generate_appcast" \
+              --ed-key-file - \
+              --download-url-prefix "https://github.com/Liuhuazhong0801/secret-screen/releases/download/$TAG/" \
+              --full-release-notes-url "https://github.com/Liuhuazhong0801/secret-screen/releases/tag/$TAG" \
+              --link "https://www.secret-screen.cn/" \
+              --maximum-versions 1 \
+              --maximum-deltas 0 \
+              feed
+          printf '%s' "$SPARKLE_ED_PRIVATE_KEY" | \
+            "$SPARKLE_BIN_DIR/sign_update" \
+              --ed-key-file - \
+              --verify \
+              feed/appcast.xml
+          xmllint --noout feed/appcast.xml
+          test "$(xmllint --xpath 'count(/*[local-name()="rss"]/*[local-name()="channel"]/*[local-name()="item"])' feed/appcast.xml)" = "1"
+          ! grep -q hardwareRequirements feed/appcast.xml
+          ARCHIVE_SIGNATURE="$(xmllint --xpath 'string(/*[local-name()="rss"]/*[local-name()="channel"]/*[local-name()="item"]/*[local-name()="enclosure"]/@*[local-name()="edSignature"])' feed/appcast.xml)"
+          test -n "$ARCHIVE_SIGNATURE"
+          printf '%s' "$SPARKLE_ED_PRIVATE_KEY" | \
+            "$SPARKLE_BIN_DIR/sign_update" \
+              --ed-key-file - \
+              --verify \
+              "feed/Secret-Screen-$TAG-macOS-universal.dmg" \
+              "$ARCHIVE_SIGNATURE"
+
+      - name: Prepare Pages artifact
+        run: |
+          mkdir -p pages
+          cp feed/appcast.xml pages/appcast.xml
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: pages
+
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

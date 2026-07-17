@@ -51,7 +51,7 @@ Secret Screen 是一个使用 Swift 和 AppKit 开发的原生 macOS 视觉隐�
 2. 将两个文件放在同一目录，在打开 DMG 前执行校验：
 
    ```bash
-   shasum -a 256 -c Secret-Screen-v1.0.3-macOS-universal.dmg.sha256
+   shasum -a 256 -c Secret-Screen-v1.0.4-macOS-universal.dmg.sha256
    ```
 
 3. 只有终端显示 `OK` 时才继续安装。
@@ -87,12 +87,12 @@ make update-feed
 构建产物：
 
 - `dist/Secret Screen.app`
-- 执行 `make dmg` 后生成 `dist/Secret-Screen-v1.0.3-macOS-universal.dmg`
+- 执行 `make dmg` 后生成 `dist/Secret-Screen-v1.0.4-macOS-universal.dmg`
 - 执行 `make update-feed` 后生成 `dist/appcast.xml`
 
 `make dmg` 会通过 Finder 保存“拖入应用程序”的窗口布局，因此需要在已登录的 macOS 图形界面会话中运行。
 
-`make update-feed` 使用当前用户钥匙串中的 Sparkle EdDSA 密钥为 DMG 和 appcast 签名。发布时应先上传 GitHub Release 资产，再将生成的 `appcast.xml` 部署到 `https://www.secret-screen.cn/appcast.xml`。
+`make update-feed` 使用当前用户钥匙串中的 Sparkle EdDSA 密钥为 DMG 和 appcast 签名。GitHub Release 发布后会自动生成签名更新源，并部署到 `https://liuhuazhong0801.github.io/secret-screen/appcast.xml`。
 
 完整发布顺序以及“中文在前、英文在后”的双语 Release 规范请参阅[发布指南](docs/RELEASING.md)。
 
