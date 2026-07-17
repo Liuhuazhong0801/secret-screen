@@ -39,9 +39,26 @@ Protection is off whenever the app starts. The main window opens automatically o
 3. Drag **Secret Screen** to **Applications**.
 4. Start Secret Screen from the Applications folder.
 
-The current community build is ad-hoc signed and is not notarized with an Apple Developer ID. On first launch, macOS may block it. If you trust the downloaded artifact, try opening it once, then go to **System Settings → Privacy & Security → Open Anyway**. Do not disable Gatekeeper globally.
+## First-launch security warning
 
-The SHA-256 checksum is published next to every DMG release asset.
+> [!WARNING]
+> The current community build is ad-hoc signed and is not notarized with an Apple Developer ID. macOS cannot verify the developer's identity or use Apple's notarization service to check whether the downloaded app contains known malicious components. Do not bypass the warning if the DMG came from a third-party mirror or its checksum does not match the official Release asset.
+
+Use this safer installation flow:
+
+1. Download both the DMG and its `.sha256` file from the repository's official [GitHub Releases](../../releases/latest) page.
+2. Put both files in the same directory and verify the DMG before opening it:
+
+   ```bash
+   shasum -a 256 -c Secret-Screen-v0.1.0-macOS-arm64.dmg.sha256
+   ```
+
+3. Continue only if Terminal reports `OK`.
+4. Open the DMG, drag Secret Screen to Applications, and try to launch it once.
+5. If macOS reports that the developer cannot be verified or that Apple cannot check the app for malicious software, open **System Settings → Privacy & Security**, find the blocked Secret Screen message, and click **Open Anyway**.
+6. Authenticate with your Mac password or Touch ID if requested, review the warning again, and click **Open** only if you trust the download.
+
+Do not disable Gatekeeper globally and do not remove quarantine attributes with commands copied from untrusted websites. A future Developer ID-signed and notarized release will remove the need for this manual exception.
 
 ## Default shortcuts
 

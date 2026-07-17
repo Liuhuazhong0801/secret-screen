@@ -39,9 +39,26 @@ Secret Screen 是一个使用 Swift 和 AppKit 开发的原生 macOS 视觉隐�
 3. 将 **Secret Screen** 拖入 **Applications**。
 4. 从“应用程序”目录启动 Secret Screen。
 
-当前社区构建使用本机临时签名，没有经过 Apple Developer ID 公证。首次启动时 macOS 可能会阻止运行。如果你确认下载来源可信，请先尝试打开一次，再进入“系统设置 → 隐私与安全性”，点击“仍要打开”。请勿全局关闭 Gatekeeper。
+## 首次安装安全提示
 
-每个 DMG Release 附件都会同时提供 SHA-256 校验文件。
+> [!WARNING]
+> 当前社区构建仅使用本机临时签名，没有使用 Apple Developer ID，也没有经过 Apple 公证。macOS 因此无法验证开发者身份，也无法通过 Apple 公证服务确认下载的 App 是否包含已知恶意组件。如果 DMG 来自第三方转载地址，或者校验值与官方 Release 不一致，请不要绕过系统警告运行。
+
+建议按以下方式安全安装：
+
+1. 只从本仓库官方 [GitHub Releases](../../releases/latest) 页面同时下载 DMG 和对应的 `.sha256` 文件。
+2. 将两个文件放在同一目录，在打开 DMG 前执行校验：
+
+   ```bash
+   shasum -a 256 -c Secret-Screen-v0.1.0-macOS-arm64.dmg.sha256
+   ```
+
+3. 只有终端显示 `OK` 时才继续安装。
+4. 打开 DMG，将 Secret Screen 拖入“应用程序”，然后尝试启动一次。
+5. 如果 macOS 提示“无法验证开发者”或“Apple 无法检查是否包含恶意软件”，请进入“系统设置 → 隐私与安全性”，找到被阻止的 Secret Screen，然后点击“仍要打开”。
+6. 根据提示使用 Mac 密码或 Touch ID 验证，再次检查警告内容；只有确认下载来源可信时才点击“打开”。
+
+请勿全局关闭 Gatekeeper，也不要执行从不可信网站复制的命令来删除隔离属性。未来使用 Developer ID 签名并完成 Apple 公证后，将不再需要这个手动例外步骤。
 
 ## 默认快捷键
 
