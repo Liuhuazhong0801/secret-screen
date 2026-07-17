@@ -31,11 +31,11 @@ Secret Screen 是一个使用 Swift 和 AppKit 开发的原生 macOS 视觉隐�
 ## 系统要求
 
 - macOS 13 Ventura 或更高版本
-- `v1.0.1` 预构建版本仅支持 Apple Silicon Mac
+- Universal 2 预构建版本同时支持 Intel 和 Apple Silicon Mac
 
 ## 安装
 
-1. 从 [GitHub Releases](../../releases/latest) 下载最新 Apple Silicon DMG。
+1. 从 [GitHub Releases](../../releases/latest) 下载最新 Universal DMG。
 2. 打开 DMG。
 3. 将 **Secret Screen** 拖入 **Applications**。
 4. 从“应用程序”目录启动 Secret Screen。
@@ -51,7 +51,7 @@ Secret Screen 是一个使用 Swift 和 AppKit 开发的原生 macOS 视觉隐�
 2. 将两个文件放在同一目录，在打开 DMG 前执行校验：
 
    ```bash
-   shasum -a 256 -c Secret-Screen-v1.0.1-macOS-arm64.dmg.sha256
+   shasum -a 256 -c Secret-Screen-v1.0.3-macOS-universal.dmg.sha256
    ```
 
 3. 只有终端显示 `OK` 时才继续安装。
@@ -74,6 +74,8 @@ Secret Screen 是一个使用 Swift 和 AppKit 开发的原生 macOS 视觉隐�
 
 项目使用 SwiftPM 和 AppKit，并使用 Sparkle 2 提供自动更新能力。无需安装完整 Xcode，Swift 6.1 命令行工具即可构建。
 
+发布脚本会分别为 `arm64` 和 `x86_64` 交叉编译，再将两个架构合并成一个 Universal 2 App。
+
 根目录的 `VERSION` 是公开版本号的唯一来源，当前基线为 `1.0.0`。后续 Release 按语义化版本递增，同时每次发布都需要增加 `BUILD_NUMBER`。
 
 ```bash
@@ -85,12 +87,14 @@ make update-feed
 构建产物：
 
 - `dist/Secret Screen.app`
-- 执行 `make dmg` 后生成 `dist/Secret-Screen-v1.0.2-macOS-arm64.dmg`
+- 执行 `make dmg` 后生成 `dist/Secret-Screen-v1.0.3-macOS-universal.dmg`
 - 执行 `make update-feed` 后生成 `dist/appcast.xml`
 
 `make dmg` 会通过 Finder 保存“拖入应用程序”的窗口布局，因此需要在已登录的 macOS 图形界面会话中运行。
 
 `make update-feed` 使用当前用户钥匙串中的 Sparkle EdDSA 密钥为 DMG 和 appcast 签名。发布时应先上传 GitHub Release 资产，再将生成的 `appcast.xml` 部署到 `https://www.secret-screen.cn/appcast.xml`。
+
+完整发布顺序以及“中文在前、英文在后”的双语 Release 规范请参阅[发布指南](docs/RELEASING.md)。
 
 ## 隐私模型
 

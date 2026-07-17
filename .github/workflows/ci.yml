@@ -23,3 +23,9 @@ jobs:
 
       - name: Regression checks
         run: ./scripts/swiftpm.sh run SecretScreenChecks
+
+      - name: Universal release app
+        run: ./scripts/build-app.sh
+
+      - name: Verify Universal 2 executable
+        run: lipo "dist/Secret Screen.app/Contents/MacOS/SecretScreen" -verify_arch arm64 x86_64

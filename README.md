@@ -31,11 +31,11 @@ Protection is off whenever the app starts. The main window opens automatically o
 ## Requirements
 
 - macOS 13 Ventura or later
-- Apple Silicon Mac for the prebuilt `v1.0.1` release
+- Intel or Apple Silicon Mac for the Universal 2 release
 
 ## Install
 
-1. Download the latest Apple Silicon DMG from [GitHub Releases](../../releases/latest).
+1. Download the latest Universal DMG from [GitHub Releases](../../releases/latest).
 2. Open the DMG.
 3. Drag **Secret Screen** to **Applications**.
 4. Start Secret Screen from the Applications folder.
@@ -51,7 +51,7 @@ Use this safer installation flow:
 2. Put both files in the same directory and verify the DMG before opening it:
 
    ```bash
-   shasum -a 256 -c Secret-Screen-v1.0.1-macOS-arm64.dmg.sha256
+   shasum -a 256 -c Secret-Screen-v1.0.3-macOS-universal.dmg.sha256
    ```
 
 3. Continue only if Terminal reports `OK`.
@@ -74,6 +74,8 @@ Both shortcuts can be changed from the Shortcuts page. Conflicts with macOS or o
 
 The project uses SwiftPM and AppKit. Sparkle 2 provides the automatic update runtime; no full Xcode installation is required, and Swift 6.1 command-line tools are sufficient.
 
+Release packaging cross-compiles the executable for `arm64` and `x86_64`, then combines both slices into one Universal 2 app.
+
 `VERSION` is the source of truth for the public version and currently starts at `1.0.0`. Future releases should increment it using Semantic Versioning; `BUILD_NUMBER` must also increase for every distributed build.
 
 ```bash
@@ -85,12 +87,14 @@ make update-feed
 Build outputs:
 
 - `dist/Secret Screen.app`
-- `dist/Secret-Screen-v1.0.2-macOS-arm64.dmg` after `make dmg`
+- `dist/Secret-Screen-v1.0.3-macOS-universal.dmg` after `make dmg`
 - `dist/appcast.xml` after `make update-feed`
 
 `make dmg` uses Finder to save the drag-to-Applications layout, so it must run in an interactive macOS session.
 
 `make update-feed` signs the DMG and appcast with the Sparkle EdDSA key stored in the current user's Keychain. Publish the GitHub Release asset before deploying the generated `appcast.xml` to `https://www.secret-screen.cn/appcast.xml`.
+
+See [the release guide](docs/RELEASING.md) for the bilingual, Chinese-first release-note convention and publication order.
 
 ## Privacy model
 
