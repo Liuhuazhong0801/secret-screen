@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Host the signed Sparkle appcast on GitHub Pages and publish it automatically from GitHub Releases
+
+### Fixed
+
+- Keep the About page in the up-to-date state after dismissing Sparkle's no-update alert
+
 ## [1.0.3] - 2026-07-17
 
 ### Added

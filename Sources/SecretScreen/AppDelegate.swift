@@ -243,10 +243,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, StatusMenuControllerDe
     }
 
     func updaterDidNotFindUpdate(_ updater: SPUUpdater) {
-        let currentVersion = Bundle.main.object(
-            forInfoDictionaryKey: "CFBundleShortVersionString"
-        ) as? String ?? "1.0.0"
-        mainWindowController?.updateSoftwareUpdateState(.upToDate(version: currentVersion))
+        mainWindowController?.updateSoftwareUpdateState(.upToDate(version: currentAppVersion))
     }
 
     func updater(
@@ -267,12 +264,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, StatusMenuControllerDe
 
     func updater(_ updater: SPUUpdater, didAbortWithError error: Error) {
         let updateError = error as NSError
-        if
-            updateError.domain == SUSparkleErrorDomain,
-            updateError.code == SUError.installationCanceledError.rawValue
-        {
-            mainWindowController?.updateSoftwareUpdateState(.idle)
-            return
+        if updateError.domain == SUSparkleErrorDomain {
+            switch updateError.code {
+            case Int(SUError.noUpdateError.rawValue):
+                mainWindowController?.updateSoftwareUpdateState(
+                    .upToDate(version: currentAppVersion)
+                )
+                return
+            case Int(SUError.installationCanceledError.rawValue):
+                mainWindowController?.updateSoftwareUpdateState(.idle)
+                return
+            default:
+                break
+            }
         }
 
         let localizer = Localizer(language: preferences?.appLanguage ?? .english)
@@ -280,6 +284,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, StatusMenuControllerDe
             .failed(message: localizer.updateErrorUnknown)
         )
         NSLog("Secret Screen Sparkle update failed: \(error)")
+    }
+
+    private var currentAppVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+            ?? "1.0.0"
     }
 
     private func setHotKey(_ hotKey: GlobalHotKey, available: Bool, for action: ShortcutAction) {

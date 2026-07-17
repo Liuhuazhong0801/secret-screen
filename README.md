@@ -51,7 +51,7 @@ Use this safer installation flow:
 2. Put both files in the same directory and verify the DMG before opening it:
 
    ```bash
-   shasum -a 256 -c Secret-Screen-v1.0.3-macOS-universal.dmg.sha256
+   shasum -a 256 -c Secret-Screen-v1.0.4-macOS-universal.dmg.sha256
    ```
 
 3. Continue only if Terminal reports `OK`.
@@ -87,12 +87,12 @@ make update-feed
 Build outputs:
 
 - `dist/Secret Screen.app`
-- `dist/Secret-Screen-v1.0.3-macOS-universal.dmg` after `make dmg`
+- `dist/Secret-Screen-v1.0.4-macOS-universal.dmg` after `make dmg`
 - `dist/appcast.xml` after `make update-feed`
 
 `make dmg` uses Finder to save the drag-to-Applications layout, so it must run in an interactive macOS session.
 
-`make update-feed` signs the DMG and appcast with the Sparkle EdDSA key stored in the current user's Keychain. Publish the GitHub Release asset before deploying the generated `appcast.xml` to `https://www.secret-screen.cn/appcast.xml`.
+`make update-feed` signs the DMG and appcast with the Sparkle EdDSA key stored in the current user's Keychain. Published GitHub Releases automatically generate and deploy the signed feed to `https://liuhuazhong0801.github.io/secret-screen/appcast.xml`.
 
 See [the release guide](docs/RELEASING.md) for the bilingual, Chinese-first release-note convention and publication order.
 
