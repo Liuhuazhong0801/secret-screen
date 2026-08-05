@@ -8,6 +8,7 @@ protocol MainWindowControllerDelegate: AnyObject {
     func mainWindowDidSetSpotlightEnabled(_ enabled: Bool)
     func mainWindowDidSelectSpotlightSize(_ size: SpotlightSize)
     func mainWindowDidChangeDimmedTransparency(_ transparency: Double)
+    func mainWindowDidSetDisplayProtection(_ enabled: Bool, identifier: String) -> Bool
     func mainWindowDidChangeShortcut(_ shortcut: KeyboardShortcut, for action: ShortcutAction) -> ShortcutUpdateResult
     func mainWindowDidSetLaunchAtLoginEnabled(_ enabled: Bool) -> LaunchAtLoginUpdateResult
     func mainWindowDidSelectTheme(_ theme: AppTheme)
@@ -328,6 +329,9 @@ final class MainWindowController: NSWindowController, NSTableViewDataSource, NST
             settings.onTransparencyChanged = { [weak self] transparency in
                 self?.delegate?.mainWindowDidChangeDimmedTransparency(transparency)
             }
+        }
+        overviewPage.protectedDisplays.onSelectionChanged = { [weak self] identifier, enabled in
+            self?.delegate?.mainWindowDidSetDisplayProtection(enabled, identifier: identifier) ?? false
         }
         shortcutsPage.onShortcutChanged = { [weak self] action, shortcut in
             self?.delegate?.mainWindowDidChangeShortcut(shortcut, for: action) ?? .unavailable

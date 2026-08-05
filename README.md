@@ -2,7 +2,7 @@
 
 [中文说明](README.zh-CN.md)
 
-Secret Screen is a native macOS visual privacy mask built with Swift and AppKit. It places click-through overlays over every display and can keep a configurable spotlight around the pointer, helping reduce accidental exposure of on-screen information.
+Secret Screen is a native macOS visual privacy mask built with Swift and AppKit. It places click-through overlays over selected displays and can keep a configurable spotlight around the pointer, helping reduce accidental exposure of on-screen information.
 
 ![macOS 13+](https://img.shields.io/badge/macOS-13%2B-black)
 ![Swift 6.1](https://img.shields.io/badge/Swift-6.1-orange)
@@ -17,7 +17,7 @@ Secret Screen is a native macOS visual privacy mask built with Swift and AppKit.
 - Solid black, dimmed, and frosted-glass mask styles
 - Optional mouse spotlight with small, medium, and large sizes
 - Configurable dimmed-mask transparency from 10% to 90%
-- Multi-display support, including negative-coordinate display layouts
+- Multi-display support with per-display protection selection, including negative-coordinate layouts
 - Customizable global shortcuts for protection and spotlight toggles
 - Menu bar controls and optional launch at login
 - Light, dark, and system themes
@@ -51,7 +51,7 @@ Use this safer installation flow:
 2. Put both files in the same directory and verify the DMG before opening it:
 
    ```bash
-   shasum -a 256 -c Secret-Screen-v1.0.4-macOS-universal.dmg.sha256
+   shasum -a 256 -c Secret-Screen-v1.1.0-macOS-universal.dmg.sha256
    ```
 
 3. Continue only if Terminal reports `OK`.
@@ -87,7 +87,7 @@ make update-feed
 Build outputs:
 
 - `dist/Secret Screen.app`
-- `dist/Secret-Screen-v1.0.4-macOS-universal.dmg` after `make dmg`
+- `dist/Secret-Screen-v1.1.0-macOS-universal.dmg` after `make dmg`
 - `dist/appcast.xml` after `make update-feed`
 
 `make dmg` uses Finder to save the drag-to-Applications layout, so it must run in an interactive macOS session.

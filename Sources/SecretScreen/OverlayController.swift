@@ -18,6 +18,7 @@ final class OverlayController: NSObject {
     private var style: MaskStyle
     private var spotlightSize: SpotlightSize
     private var dimmedTransparency: Double
+    private var protectedDisplayIdentifiers: Set<String>?
     private var isMenuPresented = false
     private var isTornDown = false
 
@@ -25,11 +26,13 @@ final class OverlayController: NSObject {
         style: MaskStyle,
         spotlightSize: SpotlightSize,
         spotlightEnabled: Bool,
-        dimmedTransparency: Double
+        dimmedTransparency: Double,
+        protectedDisplayIdentifiers: Set<String>?
     ) {
         self.style = style
         self.spotlightSize = spotlightSize
         self.dimmedTransparency = DimmedTransparency.clamped(dimmedTransparency)
+        self.protectedDisplayIdentifiers = protectedDisplayIdentifiers
         isSpotlightEnabled = style.allowsSpotlightDisabled ? spotlightEnabled : true
         super.init()
 
@@ -117,6 +120,14 @@ final class OverlayController: NSObject {
         }
     }
 
+    func setProtectedDisplayIdentifiers(_ identifiers: Set<String>) {
+        guard !identifiers.isEmpty, protectedDisplayIdentifiers != identifiers else { return }
+        protectedDisplayIdentifiers = identifiers
+        if isEnabled {
+            rebuildPanels()
+        }
+    }
+
     func setSpotlightEnabled(_ enabled: Bool) {
         let resolvedEnabled = style.allowsSpotlightDisabled ? enabled : true
         guard isSpotlightEnabled != resolvedEnabled else { return }
@@ -139,11 +150,15 @@ final class OverlayController: NSObject {
         guard isMenuPresented != presented else { return }
         isMenuPresented = presented
         if presented {
-            menuPanel = panels.first { panel in
-                panel.coveredScreenFrame == screen?.frame
-            } ?? panels.first { panel in
-                ScreenCoordinateMapper.contains(NSEvent.mouseLocation, in: panel.coveredScreenFrame)
-            } ?? activePanel ?? panels.first
+            if let screen {
+                menuPanel = panels.first { panel in
+                    panel.coveredScreenFrame == screen.frame
+                }
+            } else {
+                menuPanel = panels.first { panel in
+                    ScreenCoordinateMapper.contains(NSEvent.mouseLocation, in: panel.coveredScreenFrame)
+                } ?? activePanel
+            }
         } else {
             menuPanel = nil
         }
@@ -204,7 +219,7 @@ final class OverlayController: NSObject {
         let oldPanels = panels
         isMenuPresented = false
         menuPanel = nil
-        let newPanels = NSScreen.screens.map { screen in
+        let newPanels = protectedScreens().map { screen in
             OverlayPanel(
                 screen: screen,
                 style: style,
@@ -255,7 +270,7 @@ final class OverlayController: NSObject {
             menuPanel = nil
         }
 
-        let currentFrames = NSScreen.screens.map(\.frame)
+        let currentFrames = protectedScreens().map(\.frame)
         let panelFrames = panels.map(\.coveredScreenFrame)
         if currentFrames != panelFrames {
             rebuildPanels()
@@ -282,6 +297,13 @@ final class OverlayController: NSObject {
     private func stopMouseTracking() {
         mouseTimer?.invalidate()
         mouseTimer = nil
+    }
+
+    private func protectedScreens() -> [NSScreen] {
+        guard let protectedDisplayIdentifiers else { return NSScreen.screens }
+        return NSScreen.screens.filter { screen in
+            protectedDisplayIdentifiers.contains(DisplayIdentity.identifier(for: screen))
+        }
     }
 
     private func updateSpotlight(force: Bool) {

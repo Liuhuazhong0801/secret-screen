@@ -150,6 +150,136 @@ final class SettingsControlsView: CardView {
 }
 
 @MainActor
+final class ProtectedDisplaysCardView: CardView {
+    var onSelectionChanged: ((String, Bool) -> Bool)?
+
+    private let localizer: Localizer
+    private let rowsStack = NSStackView()
+    private var displays: [ProtectedDisplayOption] = []
+
+    init(localizer: Localizer) {
+        self.localizer = localizer
+        super.init(frame: .zero)
+
+        let titleLabel = makeLabel(
+            localizer.protectedDisplays,
+            font: .systemFont(ofSize: 17, weight: .semibold)
+        )
+        let subtitleLabel = makeLabel(
+            localizer.protectedDisplaysSubtitle,
+            font: .systemFont(ofSize: 12),
+            color: .secondaryLabelColor
+        )
+        subtitleLabel.maximumNumberOfLines = 0
+
+        rowsStack.orientation = .vertical
+        rowsStack.alignment = .leading
+        rowsStack.spacing = 0
+
+        let stack = NSStackView(views: [titleLabel, subtitleLabel, rowsStack])
+        stack.orientation = .vertical
+        stack.alignment = .leading
+        stack.spacing = 7
+        stack.setCustomSpacing(14, after: subtitleLabel)
+        addSubview(stack)
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 22),
+            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -22),
+            stack.topAnchor.constraint(equalTo: topAnchor, constant: 20),
+            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -20),
+            rowsStack.widthAnchor.constraint(equalTo: stack.widthAnchor),
+        ])
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    func refresh(with displays: [ProtectedDisplayOption]) {
+        guard self.displays != displays else { return }
+        self.displays = displays
+        rebuildRows()
+    }
+
+    @objc private func selectionDidChange(_ sender: NSButton) {
+        guard let identifier = sender.identifier?.rawValue else { return }
+        let enabled = sender.state == .on
+        if onSelectionChanged?(identifier, enabled) != true {
+            sender.state = enabled ? .off : .on
+        }
+    }
+
+    private func rebuildRows() {
+        for view in rowsStack.arrangedSubviews {
+            rowsStack.removeArrangedSubview(view)
+            view.removeFromSuperview()
+        }
+
+        let selectedCount = displays.lazy.filter(\.isSelected).count
+        for (index, display) in displays.enumerated() {
+            if index > 0 {
+                let separator = NSBox(frame: .zero)
+                separator.boxType = .separator
+                rowsStack.addArrangedSubview(separator)
+                separator.widthAnchor.constraint(equalTo: rowsStack.widthAnchor).isActive = true
+            }
+
+            let icon = NSImageView(
+                image: NSImage(
+                    systemSymbolName: "display",
+                    accessibilityDescription: display.name
+                ) ?? NSImage()
+            )
+            icon.contentTintColor = .systemBlue
+            icon.imageScaling = .scaleProportionallyUpOrDown
+            icon.translatesAutoresizingMaskIntoConstraints = false
+            NSLayoutConstraint.activate([
+                icon.widthAnchor.constraint(equalToConstant: 25),
+                icon.heightAnchor.constraint(equalToConstant: 25),
+            ])
+
+            let nameLabel = makeLabel(
+                display.name,
+                font: .systemFont(ofSize: 14, weight: .medium)
+            )
+            var detail = "\(display.pixelWidth) × \(display.pixelHeight)"
+            if display.isMain {
+                detail = "\(localizer.mainDisplay) · \(detail)"
+            }
+            let detailLabel = makeLabel(
+                detail,
+                font: .systemFont(ofSize: 11),
+                color: .secondaryLabelColor
+            )
+            let textStack = NSStackView(views: [nameLabel, detailLabel])
+            textStack.orientation = .vertical
+            textStack.alignment = .leading
+            textStack.spacing = 3
+
+            let checkbox = NSButton(
+                checkboxWithTitle: "",
+                target: self,
+                action: #selector(selectionDidChange(_:))
+            )
+            checkbox.identifier = NSUserInterfaceItemIdentifier(display.identifier)
+            checkbox.state = display.isSelected ? .on : .off
+            checkbox.isEnabled = !(display.isSelected && selectedCount <= 1)
+            checkbox.setAccessibilityLabel(
+                localizer.protectDisplayAccessibility(display.name)
+            )
+
+            let row = NSStackView(views: [icon, textStack, NSView(), checkbox])
+            row.orientation = .horizontal
+            row.alignment = .centerY
+            row.spacing = 12
+            rowsStack.addArrangedSubview(row)
+            row.widthAnchor.constraint(equalTo: rowsStack.widthAnchor).isActive = true
+            row.heightAnchor.constraint(greaterThanOrEqualToConstant: 48).isActive = true
+        }
+    }
+}
+
+@MainActor
 final class StatusCardView: CardView {
     var onOverlayChanged: ((Bool) -> Void)?
     private let localizer: Localizer
@@ -207,16 +337,19 @@ final class OverviewPageView: PageShellView {
     let statusCard: StatusCardView
     let preview = EffectPreviewView(frame: .zero)
     let settings: SettingsControlsView
+    let protectedDisplays: ProtectedDisplaysCardView
 
     init(localizer: Localizer) {
         statusCard = StatusCardView(localizer: localizer)
         settings = SettingsControlsView(localizer: localizer)
+        protectedDisplays = ProtectedDisplaysCardView(localizer: localizer)
         super.init(frame: .zero)
         addFullWidthView(statusCard)
         contentStack.addArrangedSubview(makeLabel(localizer.effectPreview, font: .systemFont(ofSize: 17, weight: .semibold)))
         preview.heightAnchor.constraint(equalToConstant: 300).isActive = true
         addFullWidthView(preview)
         addFullWidthView(settings)
+        addFullWidthView(protectedDisplays)
     }
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
@@ -224,6 +357,7 @@ final class OverviewPageView: PageShellView {
         statusCard.refresh(with: state)
         preview.refresh(with: state)
         settings.refresh(with: state)
+        protectedDisplays.refresh(with: state.protectedDisplays)
     }
 }
 

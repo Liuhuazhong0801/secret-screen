@@ -24,6 +24,17 @@ struct Localizer {
     var mouseSpotlight: String { pick("鼠标聚光", "Mouse Spotlight") }
     var spotlightSize: String { pick("聚光区大小", "Spotlight Size") }
     var maskTransparency: String { pick("遮罩透明度", "Mask Transparency") }
+    var protectedDisplays: String { pick("防窥屏幕", "Protected Displays") }
+    var protectedDisplaysSubtitle: String {
+        pick(
+            "选择需要启用防窥保护的屏幕，至少保留一台已连接屏幕。",
+            "Choose which displays receive the privacy mask. Keep at least one connected display selected."
+        )
+    }
+    var mainDisplay: String { pick("主显示器", "Main Display") }
+    func protectDisplayAccessibility(_ name: String) -> String {
+        pick("在 \(name) 上启用防窥", "Enable privacy protection on \(name)")
+    }
     var spotlightWarning: String {
         pick("关闭鼠标聚光可能会影响鼠标操作，请谨慎操作", "Turning off the mouse spotlight may affect mouse operation. Proceed with caution.")
     }

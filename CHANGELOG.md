@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-08-05
+
+### Added
+
+- Select which connected displays receive the privacy overlay from the Overview page
+- Persist display selection by system display UUID and refresh the list after display changes or reconnects
+
 ## [1.0.4] - 2026-07-17
 
 ### Changed
@@ -84,7 +91,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - No screen recording, accessibility, or input-monitoring permissions
 - No screen capture, OCR, analytics, or upload of screen content
 
-[Unreleased]: https://github.com/Liuhuazhong0801/secret-screen/compare/v1.0.4...HEAD
+[Unreleased]: https://github.com/Liuhuazhong0801/secret-screen/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/Liuhuazhong0801/secret-screen/compare/v1.0.4...v1.1.0
 [1.0.4]: https://github.com/Liuhuazhong0801/secret-screen/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/Liuhuazhong0801/secret-screen/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/Liuhuazhong0801/secret-screen/compare/v1.0.1...v1.0.2

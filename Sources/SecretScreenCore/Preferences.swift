@@ -80,6 +80,7 @@ public final class PreferencesStore {
         static let spotlightShortcutKeyCode = "spotlightShortcutKeyCode"
         static let spotlightShortcutModifiers = "spotlightShortcutModifiers"
         static let spotlightShortcutKeyLabel = "spotlightShortcutKeyLabel"
+        static let protectedDisplayIdentifiers = "protectedDisplayIdentifiers"
     }
 
     private let defaults: UserDefaults
@@ -93,6 +94,7 @@ public final class PreferencesStore {
     public private(set) var hasCompletedFirstLaunch: Bool
     public private(set) var overlayShortcut: KeyboardShortcut
     public private(set) var spotlightShortcut: KeyboardShortcut
+    public private(set) var protectedDisplayIdentifiers: Set<String>?
 
     public init(
         defaults: UserDefaults = .standard,
@@ -148,6 +150,15 @@ public final class PreferencesStore {
             keyLabelKey: Key.spotlightShortcutKeyLabel,
             fallback: .defaultSpotlightToggle
         )
+        if let storedIdentifiers = defaults.array(forKey: Key.protectedDisplayIdentifiers) as? [String] {
+            let identifiers = Set(storedIdentifiers.filter { !$0.isEmpty })
+            protectedDisplayIdentifiers = identifiers.isEmpty ? nil : identifiers
+            if identifiers.isEmpty {
+                defaults.removeObject(forKey: Key.protectedDisplayIdentifiers)
+            }
+        } else {
+            protectedDisplayIdentifiers = nil
+        }
     }
 
     public func setMaskStyle(_ style: MaskStyle) {
@@ -178,6 +189,13 @@ public final class PreferencesStore {
     public func setAppLanguage(_ language: AppLanguage) {
         appLanguage = language
         defaults.set(language.rawValue, forKey: Key.appLanguage)
+    }
+
+    public func setProtectedDisplayIdentifiers(_ identifiers: Set<String>) {
+        let normalized = Set(identifiers.filter { !$0.isEmpty })
+        guard !normalized.isEmpty else { return }
+        protectedDisplayIdentifiers = normalized
+        defaults.set(normalized.sorted(), forKey: Key.protectedDisplayIdentifiers)
     }
 
     public func markFirstLaunchCompleted() {
