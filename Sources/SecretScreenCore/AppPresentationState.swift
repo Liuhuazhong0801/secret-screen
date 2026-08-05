@@ -1,3 +1,28 @@
+public struct ProtectedDisplayOption: Equatable, Sendable {
+    public let identifier: String
+    public let name: String
+    public let pixelWidth: Int
+    public let pixelHeight: Int
+    public let isMain: Bool
+    public let isSelected: Bool
+
+    public init(
+        identifier: String,
+        name: String,
+        pixelWidth: Int,
+        pixelHeight: Int,
+        isMain: Bool,
+        isSelected: Bool
+    ) {
+        self.identifier = identifier
+        self.name = name
+        self.pixelWidth = pixelWidth
+        self.pixelHeight = pixelHeight
+        self.isMain = isMain
+        self.isSelected = isSelected
+    }
+}
+
 public struct AppPresentationState: Equatable, Sendable {
     public let isOverlayEnabled: Bool
     public let maskStyle: MaskStyle
@@ -12,6 +37,7 @@ public struct AppPresentationState: Equatable, Sendable {
     public let launchAtLoginRequiresApproval: Bool
     public let isOverlayShortcutAvailable: Bool
     public let isSpotlightShortcutAvailable: Bool
+    public let protectedDisplays: [ProtectedDisplayOption]
 
     public init(
         isOverlayEnabled: Bool,
@@ -26,7 +52,8 @@ public struct AppPresentationState: Equatable, Sendable {
         isLaunchAtLoginEnabled: Bool = false,
         launchAtLoginRequiresApproval: Bool = false,
         isOverlayShortcutAvailable: Bool,
-        isSpotlightShortcutAvailable: Bool
+        isSpotlightShortcutAvailable: Bool,
+        protectedDisplays: [ProtectedDisplayOption] = []
     ) {
         self.isOverlayEnabled = isOverlayEnabled
         self.maskStyle = maskStyle
@@ -41,6 +68,7 @@ public struct AppPresentationState: Equatable, Sendable {
         self.launchAtLoginRequiresApproval = launchAtLoginRequiresApproval
         self.isOverlayShortcutAvailable = isOverlayShortcutAvailable
         self.isSpotlightShortcutAvailable = isSpotlightShortcutAvailable
+        self.protectedDisplays = protectedDisplays
     }
 
     public var isSpotlightControlEnabled: Bool {

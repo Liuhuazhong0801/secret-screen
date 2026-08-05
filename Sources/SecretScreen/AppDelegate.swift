@@ -42,7 +42,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, StatusMenuControllerDe
             style: preferences.maskStyle,
             spotlightSize: preferences.spotlightSize,
             spotlightEnabled: preferences.spotlightEnabled,
-            dimmedTransparency: preferences.dimmedTransparency
+            dimmedTransparency: preferences.dimmedTransparency,
+            protectedDisplayIdentifiers: preferences.protectedDisplayIdentifiers
         )
         self.overlayController = overlayController
         createPresentationControllers(language: preferences.appLanguage)
@@ -55,6 +56,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, StatusMenuControllerDe
             name: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification,
             object: nil
         )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(screenParametersDidChange(_:)),
+            name: NSApplication.didChangeScreenParametersNotification,
+            object: nil
+        )
         refreshPresentation()
         if !preferences.hasCompletedFirstLaunch {
             mainWindowController?.show(section: .overview)
@@ -63,6 +70,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, StatusMenuControllerDe
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        NotificationCenter.default.removeObserver(self)
         NSWorkspace.shared.notificationCenter.removeObserver(self)
         overlayHotKey?.unregister()
         spotlightHotKey?.unregister()
@@ -97,6 +105,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, StatusMenuControllerDe
     func mainWindowDidSetSpotlightEnabled(_ enabled: Bool) { setSpotlightEnabled(enabled) }
     func mainWindowDidSelectSpotlightSize(_ size: SpotlightSize) { setSpotlightSize(size) }
     func mainWindowDidChangeDimmedTransparency(_ transparency: Double) { setDimmedTransparency(transparency) }
+    func mainWindowDidSetDisplayProtection(_ enabled: Bool, identifier: String) -> Bool {
+        setDisplayProtection(enabled, identifier: identifier)
+    }
     func mainWindowDidChangeShortcut(
         _ shortcut: KeyboardShortcut,
         for action: ShortcutAction
@@ -134,6 +145,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, StatusMenuControllerDe
     @objc private func showAbout(_ sender: Any?) { mainWindowController?.show(section: .about) }
     @objc private func accessibilityDisplayOptionsDidChange(_ notification: Notification) {
         mainWindowController?.accessibilityDisplayOptionsDidChange()
+    }
+    @objc private func screenParametersDidChange(_ notification: Notification) {
+        refreshPresentation()
     }
 
     private func createPresentationControllers(language: AppLanguage) {
@@ -336,6 +350,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate, StatusMenuControllerDe
         refreshPresentation()
     }
 
+    private func setDisplayProtection(_ enabled: Bool, identifier: String) -> Bool {
+        guard let preferences, let overlayController else { return false }
+        let connectedIdentifiers = Set(NSScreen.screens.map(DisplayIdentity.identifier(for:)))
+        guard connectedIdentifiers.contains(identifier) else {
+            refreshPresentation()
+            return false
+        }
+
+        var selectedIdentifiers = preferences.protectedDisplayIdentifiers ?? connectedIdentifiers
+        if enabled {
+            selectedIdentifiers.insert(identifier)
+        } else {
+            let selectedConnectedIdentifiers = selectedIdentifiers.intersection(connectedIdentifiers)
+            guard selectedConnectedIdentifiers.contains(identifier), selectedConnectedIdentifiers.count > 1 else {
+                refreshPresentation()
+                return false
+            }
+            selectedIdentifiers.remove(identifier)
+        }
+
+        preferences.setProtectedDisplayIdentifiers(selectedIdentifiers)
+        overlayController.setProtectedDisplayIdentifiers(selectedIdentifiers)
+        refreshPresentation()
+        return true
+    }
+
     private func refreshPresentation() {
         guard let preferences, let overlayController else { return }
         let state = AppPresentationState(
@@ -351,10 +391,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, StatusMenuControllerDe
             isLaunchAtLoginEnabled: SMAppService.mainApp.status == .enabled,
             launchAtLoginRequiresApproval: SMAppService.mainApp.status == .requiresApproval,
             isOverlayShortcutAvailable: isOverlayHotKeyAvailable,
-            isSpotlightShortcutAvailable: isSpotlightHotKeyAvailable
+            isSpotlightShortcutAvailable: isSpotlightHotKeyAvailable,
+            protectedDisplays: protectedDisplayOptions(preferences: preferences)
         )
         mainWindowController?.refresh(with: state)
         statusMenuController?.refresh()
+    }
+
+    private func protectedDisplayOptions(preferences: PreferencesStore) -> [ProtectedDisplayOption] {
+        let screens = NSScreen.screens
+        let selectedIdentifiers = preferences.protectedDisplayIdentifiers
+        return screens.enumerated().map { index, screen in
+            let identifier = DisplayIdentity.identifier(for: screen)
+            let dimensions = DisplayIdentity.pixelDimensions(for: screen)
+            return ProtectedDisplayOption(
+                identifier: identifier,
+                name: screen.localizedName,
+                pixelWidth: dimensions.width,
+                pixelHeight: dimensions.height,
+                isMain: index == 0,
+                isSelected: selectedIdentifiers?.contains(identifier) ?? true
+            )
+        }
     }
 
     private func applyTheme(_ theme: AppTheme) {

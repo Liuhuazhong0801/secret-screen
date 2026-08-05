@@ -164,6 +164,7 @@ private func runPreferenceChecks(_ runner: inout CheckRunner) {
     runner.check(!initial.hasCompletedFirstLaunch, "首次启动前不应标记为已完成")
     runner.check(initial.overlayShortcut == .defaultOverlayToggle, "默认防窥快捷键应为 ⌃⌥P")
     runner.check(initial.spotlightShortcut == .defaultSpotlightToggle, "默认聚光快捷键应为 ⌃⌥L")
+    runner.check(initial.protectedDisplayIdentifiers == nil, "首次启动应默认保护所有屏幕")
     runner.check(
         approximatelyEqual(initial.dimmedTransparency, DimmedTransparency.defaultValue),
         "默认深色半透明透明度应为 22%"
@@ -175,6 +176,7 @@ private func runPreferenceChecks(_ runner: inout CheckRunner) {
     initial.setDimmedTransparency(0.47)
     initial.setAppTheme(.dark)
     initial.setAppLanguage(.english)
+    initial.setProtectedDisplayIdentifiers(["display-a", "display-b"])
     initial.markFirstLaunchCompleted()
     runner.check(initial.hasCompletedFirstLaunch, "显示首次启动主界面后应立即记录")
     let customOverlayShortcut = KeyboardShortcut(
@@ -199,6 +201,15 @@ private func runPreferenceChecks(_ runner: inout CheckRunner) {
         "手动选择的语言应优先于系统语言"
     )
     runner.check(reloaded.overlayShortcut == customOverlayShortcut, "应立即保存自定义快捷键")
+    runner.check(
+        reloaded.protectedDisplayIdentifiers == ["display-a", "display-b"],
+        "应立即保存防窥屏幕选择"
+    )
+    reloaded.setProtectedDisplayIdentifiers([])
+    runner.check(
+        reloaded.protectedDisplayIdentifiers == ["display-a", "display-b"],
+        "不应保存空的防窥屏幕选择"
+    )
     runner.check(
         approximatelyEqual(reloaded.dimmedTransparency, 0.47),
         "应立即保存深色半透明透明度"
@@ -324,7 +335,25 @@ private func runPresentationChecks(_ runner: inout CheckRunner) {
         spotlightShortcut: .defaultSpotlightToggle,
         isLaunchAtLoginEnabled: true,
         isOverlayShortcutAvailable: true,
-        isSpotlightShortcutAvailable: true
+        isSpotlightShortcutAvailable: true,
+        protectedDisplays: [
+            ProtectedDisplayOption(
+                identifier: "main-display",
+                name: "Built-in Display",
+                pixelWidth: 3_456,
+                pixelHeight: 2_234,
+                isMain: true,
+                isSelected: true
+            ),
+            ProtectedDisplayOption(
+                identifier: "external-display",
+                name: "External Display",
+                pixelWidth: 3_840,
+                pixelHeight: 2_160,
+                isMain: false,
+                isSelected: false
+            ),
+        ]
     )
     runner.check(dimmed.isOverlayEnabled, "展示状态应支持防窥开启")
     runner.check(!dimmed.isSpotlightEnabled, "深色半透明展示状态应允许关闭聚光")
@@ -334,6 +363,9 @@ private func runPresentationChecks(_ runner: inout CheckRunner) {
     runner.check(dimmed.appLanguage == .english, "展示状态应保留语言")
     runner.check(dimmed.overlayShortcut.displayText == "⇧⌘S", "展示状态应保留自定义快捷键")
     runner.check(dimmed.isLaunchAtLoginEnabled, "展示状态应保留开机自启动状态")
+    runner.check(dimmed.protectedDisplays.count == 2, "展示状态应列出所有已连接屏幕")
+    runner.check(dimmed.protectedDisplays.first?.isSelected == true, "展示状态应保留屏幕选择")
+    runner.check(dimmed.protectedDisplays.last?.isSelected == false, "展示状态应保留未选择屏幕")
     runner.check(
         approximatelyEqual(dimmed.dimmedTransparency, DimmedTransparency.maximum),
         "展示状态应收拢透明度"

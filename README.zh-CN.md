@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Secret Screen 是一个使用 Swift 和 AppKit 开发的原生 macOS 视觉隐私遮罩。开启后，它会在所有显示器上创建点击穿透的遮罩，并可在鼠标附近保留可配置的聚光区域，减少屏幕信息被旁人意外看到的风险。
+Secret Screen 是一个使用 Swift 和 AppKit 开发的原生 macOS 视觉隐私遮罩。开启后，它会在选中的显示器上创建点击穿透的遮罩，并可在鼠标附近保留可配置的聚光区域，减少屏幕信息被旁人意外看到的风险。
 
 ![macOS 13+](https://img.shields.io/badge/macOS-13%2B-black)
 ![Swift 6.1](https://img.shields.io/badge/Swift-6.1-orange)
@@ -17,7 +17,7 @@ Secret Screen 是一个使用 Swift 和 AppKit 开发的原生 macOS 视觉隐�
 - 纯黑、深色半透明、毛玻璃三种遮罩样式
 - 可关闭的鼠标聚光，以及小、中、大三档聚光区域
 - 深色半透明支持 10%–90% 自定义遮罩透明度
-- 支持多显示器及负坐标显示器布局
+- 支持多显示器及负坐标显示器布局，可单独选择需要防窥的屏幕
 - 两组可自定义全局快捷键
 - 菜单栏控制与可选开机自启动
 - 跟随系统、浅色、深色三种主题
@@ -51,7 +51,7 @@ Secret Screen 是一个使用 Swift 和 AppKit 开发的原生 macOS 视觉隐�
 2. 将两个文件放在同一目录，在打开 DMG 前执行校验：
 
    ```bash
-   shasum -a 256 -c Secret-Screen-v1.0.4-macOS-universal.dmg.sha256
+   shasum -a 256 -c Secret-Screen-v1.1.0-macOS-universal.dmg.sha256
    ```
 
 3. 只有终端显示 `OK` 时才继续安装。
@@ -87,7 +87,7 @@ make update-feed
 构建产物：
 
 - `dist/Secret Screen.app`
-- 执行 `make dmg` 后生成 `dist/Secret-Screen-v1.0.4-macOS-universal.dmg`
+- 执行 `make dmg` 后生成 `dist/Secret-Screen-v1.1.0-macOS-universal.dmg`
 - 执行 `make update-feed` 后生成 `dist/appcast.xml`
 
 `make dmg` 会通过 Finder 保存“拖入应用程序”的窗口布局，因此需要在已登录的 macOS 图形界面会话中运行。
